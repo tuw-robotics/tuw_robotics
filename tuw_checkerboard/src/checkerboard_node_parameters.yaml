@@ -1,0 +1,126 @@
+# Parameters of the checkerboard node (generate_parameter_library).
+# All parameters except the read-only ones can be changed at runtime, the next image uses the new values.
+tuw_checkerboard:
+  frame_id: {
+    type: string,
+    description: "frame_id of the published checkerboard tf (child frame)",
+    default_value: "checkerboard",
+    read_only: true,
+    validation: {
+      not_empty<>: []
+    }
+  }
+  image_transport: {
+    type: string,
+    description: "image_transport used to subscribe to the image (e.g. raw, compressed)",
+    default_value: "raw",
+    read_only: true
+  }
+  show_camera_image: {
+    type: bool,
+    description: "Show camera image",
+    default_value: true
+  }
+  show_camera_image_waitkey: {
+    type: int,
+    description: "Time to draw the camera image in ms",
+    default_value: 2,
+    validation: {
+      bounds<>: [1, 1000]
+    }
+  }
+  input_raw: {
+    type: bool,
+    description: "The input image is distorted (true: use K and D, false: rectified image, use P and no distortion)",
+    default_value: true
+  }
+  rotate_camera_image_180: {
+    type: bool,
+    description: "Rotate input camera image by 180 deg",
+    default_value: false
+  }
+  publish_tf: {
+    type: bool,
+    description: "publish tf messages",
+    default_value: true
+  }
+  publish_marker: {
+    type: bool,
+    description: "publish marker messages",
+    default_value: true
+  }
+  publish_fiducials: {
+    type: bool,
+    description: "publish fiducials to allow 3rd party pose estimation",
+    default_value: false
+  }
+  publish_pose: {
+    type: bool,
+    description: "publish checkerboard pose",
+    default_value: false
+  }
+  checkerboard_columns: {
+    type: int,
+    description: "interior number of column corners",
+    default_value: 9,
+    validation: {
+      bounds<>: [3, 20]
+    }
+  }
+  checkerboard_rows: {
+    type: int,
+    description: "interior number of row corners",
+    default_value: 6,
+    validation: {
+      bounds<>: [3, 20]
+    }
+  }
+  checkerboard_square_size: {
+    type: double,
+    description: "checkerboard square size [m]",
+    default_value: 0.025,
+    validation: {
+      bounds<>: [0.001, 1.0]
+    }
+  }
+  checkerboard_min_square_size: {
+    type: int,
+    description: "minimal checkerboard square size in [pix] to accept a detection",
+    default_value: 10,
+    validation: {
+      bounds<>: [1, 100]
+    }
+  }
+  adaptive_thresh: {
+    type: bool,
+    description: "checkerboard detection flag CALIB_CB_ADAPTIVE_THRESH",
+    default_value: true
+  }
+  normalize_image: {
+    type: bool,
+    description: "checkerboard detection flag CALIB_CB_NORMALIZE_IMAGE",
+    default_value: false
+  }
+  filter_quads: {
+    type: bool,
+    description: "checkerboard detection flag CALIB_CB_FILTER_QUADS",
+    default_value: false
+  }
+  fast_check: {
+    type: bool,
+    description: "checkerboard detection flag CALIB_CB_FAST_CHECK",
+    default_value: false
+  }
+  subpixelfit: {
+    type: bool,
+    description: "Sub-pixel accurate corner locator",
+    default_value: true
+  }
+  subpixelfit_window_size: {
+    type: int,
+    description: "Half of the side length of the search window [pix]",
+    default_value: 8,
+    validation: {
+      bounds<>: [1, 20]
+    }
+  }

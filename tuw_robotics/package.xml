@@ -11,6 +11,7 @@
 
   <exec_depend>tuw</exec_depend>
   <exec_depend>tuw_camera</exec_depend>
+  <exec_depend>tuw_checkerboard</exec_depend>
   <exec_depend>tuw_gamepad</exec_depend>
   <exec_depend>tuw_json</exec_depend>
   <exec_depend>tuw_rviz</exec_depend>

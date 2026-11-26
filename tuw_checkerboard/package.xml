@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>tuw_checkerboard</name>
+  <version>0.0.2</version>
+  <description>
+    Detects one checkerboard and estimates the pose of the checkerboard relative to the camera.
+    The detection itself is based on the OpenCV functions for checkerboards.
+    The pose is published as tf, marker_msgs/MarkerDetection, marker_msgs/FiducialDetection and geometry_msgs/PoseStamped.
+  </description>
+  <maintainer email="markus.bader@tuwien.ac.at">Markus Bader</maintainer>
+  <license file="LICENSE">BSD-3-Clause</license>
+  <author email="markus.bader@tuwien.ac.at">Markus Bader</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>marker_msgs</depend>
+  <depend>image_transport</depend>
+  <depend>image_geometry</depend>
+  <depend>cv_bridge</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>generate_parameter_library</depend>
+  <depend>libopencv-dev</depend>
+
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
