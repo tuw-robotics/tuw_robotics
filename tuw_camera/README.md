@@ -111,6 +111,9 @@ parameters come from a YAML file in [`config/`](config) (see
 # Dell Precision 3591 laptop webcam, greyscale, calibrated
 ros2 launch tuw_camera composed.launch.py config:=dell_precision_3591_YUYV_to_mono8.yaml
 
+# Pi Camera Module 3 Wide in greyscale, calibrated
+ros2 launch tuw_camera composed.launch.py config:=pi_module3_wide_YUYV_to_mono8.yaml
+
 # Pi Camera Module 3 Wide in colour, different namespace
 ros2 launch tuw_camera composed.launch.py config:=pi_module3_wide_RGB888_to_rgb8.yaml namespace:=front_cam
 
