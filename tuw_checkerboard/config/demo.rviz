@@ -3,9 +3,15 @@ Panels:
     Help Height: 137
     Name: Displays
     Property Tree Widget:
-      Expanded: ~
+      Expanded:
+        - /Global Options1
+        - /TF1
+        - /TF1/Frames1
+        - /TF1/Tree1
+        - /Checkerboard pose1/Status1
+        - /RobotModel1
       Splitter Ratio: 0.5
-    Tree Height: 249
+    Tree Height: 315
   - Class: rviz_common/Views
     Expanded:
       - /Current View1
@@ -38,20 +44,88 @@ Visualization Manager:
       Filter (whitelist): ""
       Frame Timeout: 15
       Frames:
-        All Enabled: true
+        All Enabled: false
+        base_link:
+          Value: true
+        battery_link:
+          Value: false
+        board_ref:
+          Value: false
+        camera:
+          Value: true
         camera_link:
+          Value: true
+        caster_housing_link:
+          Value: false
+        caster_wheel_link:
+          Value: false
+        center_link:
           Value: true
         checkerboard:
           Value: true
-      Marker Scale: 0.5
+        gripper:
+          Value: false
+        gripper_left:
+          Value: false
+        gripper_left_tip:
+          Value: false
+        gripper_right:
+          Value: false
+        gripper_right_tip:
+          Value: false
+        left_motor_link:
+          Value: false
+        left_wheel_link:
+          Value: false
+        map:
+          Value: false
+        odom:
+          Value: false
+        pi_link:
+          Value: false
+        plate_link:
+          Value: true
+        right_motor_link:
+          Value: false
+        right_wheel_link:
+          Value: false
+      Marker Scale: 0.10000000149011612
       Name: TF
-      Show Arrows: false
+      Show Arrows: true
       Show Axes: true
       Show Names: true
       Tree:
+        base_link:
+          camera:
+            {}
+          center_link:
+            caster_wheel_link:
+              {}
+            left_motor_link:
+              left_wheel_link:
+                {}
+            plate_link:
+              battery_link:
+                {}
+              caster_housing_link:
+                {}
+              gripper:
+                gripper_left:
+                  gripper_left_tip:
+                    {}
+                gripper_right:
+                  gripper_right_tip:
+                    {}
+              pi_link:
+                {}
+            right_motor_link:
+              right_wheel_link:
+                {}
         camera_link:
           checkerboard:
             {}
+        odom:
+          {}
       Update Interval: 0
       Value: true
     - Alpha: 1
@@ -95,13 +169,128 @@ Visualization Manager:
       Visibility:
         Checkerboard pose: true
         Grid: true
+        RobotModel: true
         TF: true
         Value: true
       Zoom Factor: 1
+    - Alpha: 0.30000001192092896
+      Class: rviz_default_plugins/RobotModel
+      Collision Enabled: false
+      Description File: ""
+      Description Source: Topic
+      Description Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /robot_description
+      Enabled: true
+      Links:
+        All Links Enabled: true
+        Expand Joint Details: false
+        Expand Link Details: false
+        Expand Tree: false
+        Link Tree Style: Links in Alphabetic Order
+        base_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        battery_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        camera:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        camera_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        caster_housing_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        caster_wheel_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        center_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        gripper:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        gripper_left:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        gripper_left_tip:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        gripper_right:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        gripper_right_tip:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        left_motor_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        left_wheel_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        pi_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        plate_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        right_motor_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        right_wheel_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+      Mass Properties:
+        Inertia: false
+        Mass: false
+      Name: RobotModel
+      TF Prefix: ""
+      Update Interval: 0
+      Value: true
+      Visual Enabled: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
-    Fixed Frame: camera_link
+    Fixed Frame: base_link
     Frame Rate: 30
   Name: root
   Tools:
@@ -117,25 +306,25 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 2.1769216060638428
+      Distance: 0.4880940020084381
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
         Swap Stereo Eyes: false
         Value: false
       Focal Point:
-        X: 0
-        Y: 0
-        Z: 0.5
+        X: -0.004766985774040222
+        Y: -0.09207095950841904
+        Z: 0.20407971739768982
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.20499920845031738
+      Pitch: 0.23999957740306854
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz_default_plugins)
-      Yaw: 5.57001256942749
+      Yaw: 4.7600016593933105
     Saved: ~
 Window Geometry:
   Camera:
@@ -145,9 +334,9 @@ Window Geometry:
   Height: 900
   Hide Left Dock: false
   Hide Right Dock: false
-  QMainWindow State: 000000ff00000000fd00000002000000000000019400000330fc0200000004fb000000100044006900730070006c006100790073010000003a000001bc000000c600fffffffb0000000a0049006d006100670065000000023b0000012f0000000000000000fbffffffff0000000000ffffffff0000000000000000fb0000000c00430061006d00650072006101000001fc0000016e0000001600ffffff000000010000011e00000330fc0200000001fb0000000a00560069006500770073000000003a000003300000009e00ffffff000003de0000033000000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  QMainWindow State: 000000ff00000000fd00000002000000000000019400000330fc0200000004fb000000100044006900730070006c006100790073010000003a000001fe000000c600fffffffb0000000a0049006d006100670065000000023b0000012f0000000000000000fb0000000c00430061006d006500720061000000018d000001130000000000000000fb0000000c00430061006d006500720061010000023e0000012c0000001600ffffff000000010000011e00000330fc0200000001fb0000000a00560069006500770073000000003a000003300000009e00ffffff000003de0000033000000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
   Views:
     collapsed: false
   Width: 1400
-  X: 619
-  Y: 88
+  X: 2248
+  Y: 64
