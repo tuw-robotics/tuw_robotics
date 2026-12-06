@@ -18,14 +18,14 @@ find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
 
-add_library(map2odom_node SHARED
+add_library(tuw_map2odom_node SHARED
   src/map2odom_node.cpp
 )
-target_include_directories(map2odom_node PUBLIC
+target_include_directories(tuw_map2odom_node PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
-target_link_libraries(map2odom_node PUBLIC
+target_link_libraries(tuw_map2odom_node PUBLIC
   rclcpp::rclcpp
   rclcpp_components::component
   ${geometry_msgs_TARGETS}
@@ -34,16 +34,16 @@ target_link_libraries(map2odom_node PUBLIC
   tf2_geometry_msgs::tf2_geometry_msgs
 )
 
-rclcpp_components_register_node(map2odom_node PLUGIN "tuw_pose_tools::Map2OdomNode" EXECUTABLE map2odom)
+rclcpp_components_register_node(tuw_map2odom_node PLUGIN "tuw_pose_tools::Map2OdomNode" EXECUTABLE map2odom)
 
-add_library(noise_node SHARED
+add_library(tuw_noise_node SHARED
   src/noise_node.cpp
 )
-target_include_directories(noise_node PUBLIC
+target_include_directories(tuw_noise_node PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
-target_link_libraries(noise_node PUBLIC
+target_link_libraries(tuw_noise_node PUBLIC
   rclcpp::rclcpp
   rclcpp_components::component
   ${geometry_msgs_TARGETS}
@@ -52,16 +52,16 @@ target_link_libraries(noise_node PUBLIC
   tf2_geometry_msgs::tf2_geometry_msgs
 )
 
-rclcpp_components_register_node(noise_node PLUGIN "tuw_pose_tools::PoseNoise" EXECUTABLE noise)
+rclcpp_components_register_node(tuw_noise_node PLUGIN "tuw_pose_tools::PoseNoise" EXECUTABLE noise)
 
-add_library(transform_pose_node SHARED
+add_library(tuw_transform_pose_node SHARED
   src/transform_pose_node.cpp
 )
-target_include_directories(transform_pose_node PUBLIC
+target_include_directories(tuw_transform_pose_node PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
-target_link_libraries(transform_pose_node PUBLIC
+target_link_libraries(tuw_transform_pose_node PUBLIC
   rclcpp::rclcpp
   rclcpp_components::component
   ${geometry_msgs_TARGETS}
@@ -70,16 +70,16 @@ target_link_libraries(transform_pose_node PUBLIC
   tf2_geometry_msgs::tf2_geometry_msgs
 )
 
-rclcpp_components_register_node(transform_pose_node PLUGIN "tuw_pose_tools::TransformPoseNode" EXECUTABLE transform_pose)
+rclcpp_components_register_node(tuw_transform_pose_node PLUGIN "tuw_pose_tools::TransformPoseNode" EXECUTABLE transform_pose)
 
 install(DIRECTORY include
   DESTINATION include
 )
 
 install(TARGETS
-  map2odom_node
-  noise_node
-  transform_pose_node
+  tuw_map2odom_node
+  tuw_noise_node
+  tuw_transform_pose_node
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION lib/${PROJECT_NAME}
