@@ -13,14 +13,6 @@ double EKF2D::normalize_angle(double a)
   return a - M_PI;
 }
 
-void EKF2D::draw()
-{
-}
-
-void EKF2D::update()
-{
-}
-
 void EKF2D::init(const Vec3 & mu, const Mat3 & sigma)
 {
   mu_ = mu;

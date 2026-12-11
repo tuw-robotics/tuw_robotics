@@ -12,3 +12,6 @@
         target_format: bgr8
         width: 1920
         height: 1080
+    controls:
+      ExposureTimeMode: 0      # 0 = auto, 1 = manual
+      ExposureTime: 20000      # [us], range 9 .. 77208145

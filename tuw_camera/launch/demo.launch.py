@@ -27,6 +27,10 @@ def generate_launch_description():
         'camera_info_url', default_value='',
         description='URL of the camera calibration file (package://, file://); '
                     'empty uses ~/.ros/camera_info/<camera_info_name>.yaml')
+    camera_arg = DeclareLaunchArgument(
+        'camera', default_value='',
+        description='libcamera camera ID (printed as "Available cameras" at startup); '
+                    'empty uses the first camera')
     namespace_arg = DeclareLaunchArgument(
         'namespace',
         default_value='camera',
@@ -57,6 +61,7 @@ def generate_launch_description():
         camera_info_name_arg,
         camera_info_url_arg,
         resolution_arg,
+        camera_arg,
         namespace_arg,
         transport_launch_arg,
         view_launch_arg,
@@ -66,6 +71,7 @@ def generate_launch_description():
 
 def launch_setup(context):
     camera_params = {
+        'camera': LaunchConfiguration('camera'),
         'camera_info_name': LaunchConfiguration('camera_info_name'),
         'camera_info_url': LaunchConfiguration('camera_info_url'),
         'stream_roles': ['video'],

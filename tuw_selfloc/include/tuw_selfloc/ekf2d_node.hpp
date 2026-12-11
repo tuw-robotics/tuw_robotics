@@ -4,10 +4,8 @@
 #include <memory>
 #include <mutex>
 #include <string>
-#include <thread>
 #include <vector>
 
-#include "geometry_msgs/msg/pose_stamped.hpp"
 #include "geometry_msgs/msg/pose_with_covariance_stamped.hpp"
 #include "marker_msgs/msg/marker_detection.hpp"
 #include "rclcpp/rclcpp.hpp"
@@ -25,7 +23,7 @@ namespace tuw_selfloc
  *
  * subscribes: marker      (marker_msgs/MarkerDetection) detections, drive the filter (prediction + correction)
  *             initialpose (geometry_msgs/PoseWithCovarianceStamped) resets the filter (e.g. rviz "2D Pose Estimate")
- * publishes:  pose        (geometry_msgs/PoseStamped) estimated pose of base_frame in map_frame
+ * publishes:  pose        (geometry_msgs/PoseWithCovarianceStamped) estimated pose of base_frame in map_frame with the filter covariance
  *             tf          map_frame -> odom_frame
  * requires:   tf          odom_frame -> base_frame (odometry) and base_frame -> marker sensor frame
  */
@@ -51,15 +49,13 @@ private:
 
   // prediction with the odometry increment up to stamp, false if the odometry is not available
   bool predict(const rclcpp::Time & stamp, tf2::Transform & odom_to_base);
-  // stops EKF2DPlot::draw() (if used) and joins thread_plotting_
-  void stop_plotting();
   // publishes the pose and updates the map -> odom transform
   void publish(const rclcpp::Time & stamp, const tf2::Transform & odom_to_base);
 
   // ROS interfaces
   rclcpp::Subscription<marker_msgs::msg::MarkerDetection>::SharedPtr sub_marker_;
   rclcpp::Subscription<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr sub_initialpose_;
-  rclcpp::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr pub_pose_;
+  rclcpp::Publisher<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr pub_pose_;
   rclcpp::TimerBase::SharedPtr timer_tf_;
   OnSetParametersCallbackHandle::SharedPtr on_set_parameters_handle_;
   PostSetParametersCallbackHandle::SharedPtr post_set_parameters_handle_;
@@ -76,7 +72,6 @@ private:
   double transform_tolerance_;  // [s] future dating of the map -> odom tf
   double initial_sigma_xy_;     // [m] initial uncertainty, also used for the recovery
   double initial_sigma_yaw_;    // [rad]
-  bool plot_;                   // true: the filter is an EKF2DPlot and the plotting thread runs
 
   // Parameters (changeable while running)
   EKF2D::MotionNoise motion_noise_;
@@ -95,9 +90,6 @@ private:
   int rejected_frames_ = 0;           // frames in a row with all known markers rejected
   bool map_to_odom_valid_ = false;
   tf2::Transform map_to_odom_;        // correction published as tf
-
-  // plotting thread, runs ekf_->draw(), started in the constructor and joined in the destructor
-  std::thread thread_plotting_;
 };
 
 }  // namespace tuw_selfloc

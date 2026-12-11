@@ -11,7 +11,7 @@ Written 2026-12-02, together with Claude.
 - **Correction:** detections of ArUco markers whose poses in the map are known.
 
 **Output:**
-- `geometry_msgs/PoseStamped` on `pose`, in frame `map`
+- `geometry_msgs/PoseWithCovarianceStamped` on `pose`, in frame `map` (covariance of x, y and yaw from the filter, z/roll/pitch are 0)
 - tf `map -> odom`
 
 ## Data flow
@@ -23,7 +23,7 @@ tf odom -> base_link (diff_drive_controller) ───────────�
 tf base_link -> sensor frame (robot_state_publisher) ──────────────────┤
 config/selfloc/known_markers.yml ──> MarkersHdl ───────────────────────┤
                                                                         v
-                                                    ekf2D ──> pose (PoseStamped, map)
+                                                    ekf2D ──> pose (PoseWithCovarianceStamped, map)
                                                           ──> tf map -> odom
 ```
 
@@ -271,7 +271,6 @@ The initial values above match the tmux defaults `x1`, `y1` and `yaw1`. A natura
 
 ## Open points and ideas
 
-- Publish `PoseWithCovarianceStamped`, so rviz can show the uncertainty ellipse. Only `PoseStamped` is published now.
 - Fix `wheel_separation` in the controller config. With better odometry, the α values could be tuned down.
 - The aruco_tracker estimates each marker's pose from one image. Small markers can flip between two poses; the gate catches this. Setting `use_orientation:=false` uses only range and bearing.
 - There are no unit tests in the package yet. The offline simulation would be a good start for a gtest.
