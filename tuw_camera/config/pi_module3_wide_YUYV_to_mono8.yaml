@@ -12,3 +12,6 @@
         target_format: mono8
         width: 1536
         height: 864
+    controls:
+      ExposureTimeMode: 1      # 0 = auto, 1 = manual
+      ExposureTime: 1000      # [us], range 9 .. 77208145
