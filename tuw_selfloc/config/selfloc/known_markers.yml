@@ -1,11 +1,12 @@
 # Known (landmark) markers for tuw_selfloc
 #
-# Source: ws01/src/imr-robots/tmux/gz_pb_single_player.yml (entities m00 .. m15)
+# Source: ws01/src/imr-robots/tmux/gz_pb_playground.yml (entities m00 .. m03)
 # Each marker is an ArUco 4X4_50 marker; the id equals the texture number
 # (models/visual_marker/materials/textures/aruco/4x4_50-<id>.png).
 #
 # frame_id: frame the poses are given in, gazebo world coordinates (in the simulation map coincides with world)
 # size:     side length of the black marker square [m] (visual_marker default size:=0.1)
+# environment_size: side length of the environment the markers are placed in [m] (optional, default 5.0)
 #
 # per marker:
 #   id:   marker id
@@ -17,13 +18,13 @@
 #
 # Layout (top view, all markers face into the field):
 #
-#        m14  m15  m00       m01  m02
-#   m13 +--------------------------+ m03
-#       |                          |
-#   m12 |            +             | m04
-#       |                          |
-#   m11 +--------------------------+ m05
-#        m10  m09  m08       m07  m06
+#               m00
+#   +--------------------------+
+#   |                          |
+#   m03          +           m01
+#   |                          |
+#   +--------------------------+
+#               m02
 #
 # Note: the spawn commands keep the default sigma_angle:=0.05 of spawn.launch.py,
 #       so in simulation each marker's real yaw differs from the value here by a
@@ -32,28 +33,16 @@
 frame_id: "map"
 marker_dict: "4X4_50"
 size: 0.10
+environment_size: 5.0  # side length of the environment [m] (optional, default 5.0)
 sigma_position: 0.0   # std. dev. of the marker position [m] (optional, default 0.0)
 sigma_yaw: 0.05       # std. dev. of the marker yaw [rad] (optional, default 0.0), spawn noise sigma_angle
 
 markers:
-  # top wall (y = +1.15), facing -y
-  - {id:  0, x:  0.00, y:  1.15, z: 0.08, yaw: -1.5708}
-  - {id:  1, x:  1.00, y:  1.15, z: 0.08, yaw: -1.5708}
-  - {id:  2, x:  1.50, y:  1.15, z: 0.08, yaw: -1.5708}
-  # right wall (x = +1.65), facing -x
-  - {id:  3, x:  1.65, y:  1.00, z: 0.08, yaw:  3.1416}
-  - {id:  4, x:  1.65, y:  0.00, z: 0.08, yaw:  3.1416}
-  - {id:  5, x:  1.65, y: -1.15, z: 0.08, yaw:  3.1416}
-  # bottom wall (y = -1.15), facing +y
-  - {id:  6, x:  1.50, y: -1.15, z: 0.08, yaw:  1.5708}
-  - {id:  7, x:  1.00, y: -1.15, z: 0.08, yaw:  1.5708}
-  - {id:  8, x:  0.00, y: -1.15, z: 0.08, yaw:  1.5708}
-  - {id:  9, x: -1.00, y: -1.15, z: 0.08, yaw:  1.5708}
-  - {id: 10, x: -1.50, y: -1.15, z: 0.08, yaw:  1.5708}
-  # left wall (x = -1.65), facing +x
-  - {id: 11, x: -1.65, y: -1.00, z: 0.08, yaw:  0.0}
-  - {id: 12, x: -1.65, y:  0.00, z: 0.08, yaw:  0.0}
-  - {id: 13, x: -1.65, y:  1.00, z: 0.08, yaw:  0.0}
-  # top wall (y = +1.15), facing -y
-  - {id: 14, x: -1.50, y:  1.15, z: 0.08, yaw: -1.5708}
-  - {id: 15, x: -1.00, y:  1.15, z: 0.08, yaw: -1.5708}
+  # top wall (y = +0.95), facing -y
+  - {id:  0, x:  0.00, y:  0.95, z: 0.08, yaw: -1.57}
+  # right wall (x = +1.55), facing -x
+  - {id:  1, x:  1.55, y:  0.00, z: 0.08, yaw:  3.14}
+  # bottom wall (y = -0.95), facing +y
+  - {id:  2, x:  0.00, y: -0.95, z: 0.08, yaw:  1.57}
+  # left wall (x = -1.55), facing +x
+  - {id:  3, x: -1.55, y:  0.00, z: 0.08, yaw:  0.00}

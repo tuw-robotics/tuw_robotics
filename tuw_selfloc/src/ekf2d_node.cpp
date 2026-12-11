@@ -12,6 +12,7 @@
 #include "tf2/LinearMath/Quaternion.hpp"
 #include "tf2/exceptions.hpp"
 #include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
+#include "tuw_selfloc/ekf2d_plot.hpp"
 
 using namespace tuw_selfloc;
 
@@ -54,8 +55,9 @@ EKF2DNode::EKF2DNode(const rclcpp::NodeOptions & options) : Node("ekf2D", option
     throw;
   }
   RCLCPP_INFO(
-    this->get_logger(), "%zu known markers (%s, size %.3f m) in frame [%s] loaded from %s", markers_hdl_.markers().markers.size(),
-    markers_hdl_.marker_dict().c_str(), markers_hdl_.size(), markers_hdl_.markers().header.frame_id.c_str(), known_markers_.c_str());
+    this->get_logger(), "%zu known markers (%s, size %.3f m) in frame [%s], environment size %.2f m, loaded from %s",
+    markers_hdl_.markers().markers.size(), markers_hdl_.marker_dict().c_str(), markers_hdl_.size(),
+    markers_hdl_.markers().header.frame_id.c_str(), markers_hdl_.environment_size(), known_markers_.c_str());
   if (markers_hdl_.markers().header.frame_id != map_frame_) {
     RCLCPP_WARN(
       this->get_logger(), "known markers are in frame [%s] but map_frame is [%s], both are assumed to be identical",
@@ -73,7 +75,21 @@ EKF2DNode::EKF2DNode(const rclcpp::NodeOptions & options) : Node("ekf2D", option
     const double syaw = initial_sigma_yaw_;
     EKF2D::Mat3 sigma = EKF2D::Mat3::Zero();
     sigma.diagonal() << sxy * sxy, sxy * sxy, syaw * syaw;
-    ekf_.init(EKF2D::Vec3(x, y, yaw), sigma);
+    if (plot_) {
+      auto plot = std::make_shared<EKF2DPlot>();  // EKF2D with plotting
+      std::vector<EKF2DPlot::KnownMarker> known;
+      for (const auto & m : markers_hdl_.markers().markers) {
+        const auto & q = m.marker.pose.orientation;
+        known.push_back({m.marker.ids.empty() ? -1 : m.marker.ids[0],
+          EKF2D::Vec3(m.marker.pose.position.x, m.marker.pose.position.y, yaw_of(tf2::Quaternion(q.x, q.y, q.z, q.w)))});
+      }
+      plot->set_known_markers(known);
+      ekf_ = plot;
+    } else {
+      ekf_ = std::make_shared<EKF2D>();
+    }
+    ekf_->init(EKF2D::Vec3(x, y, yaw), sigma);
+    ekf_->update();
     RCLCPP_INFO(this->get_logger(), "initial pose x = %.3f, y = %.3f, yaw = %.3f (sigma xy = %.3f, yaw = %.3f)", x, y, yaw, sxy, syaw);
   }
 
@@ -82,20 +98,46 @@ EKF2DNode::EKF2DNode(const rclcpp::NodeOptions & options) : Node("ekf2D", option
   tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
   tf_broadcaster_ = std::make_shared<tf2_ros::TransformBroadcaster>(this);
 
-  pub_pose_ = this->create_publisher<geometry_msgs::msg::PoseStamped>("pose", 10);
-  sub_marker_ = this->create_subscription<marker_msgs::msg::MarkerDetection>(
-    "marker", 10, std::bind(&EKF2DNode::callback_marker, this, std::placeholders::_1));
-  sub_initialpose_ = this->create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
-    "initialpose", 10, std::bind(&EKF2DNode::callback_initialpose, this, std::placeholders::_1));
+  // plotting thread, started before the subscriptions are made, it calls ekf_->draw()
+  if (plot_) {
+    thread_plotting_ = std::thread(&EKF2D::draw, ekf_);
+  }
 
-  const double tf_rate = this->get_parameter("tf_rate").as_double();
-  if (tf_rate > 0.0) {
-    timer_tf_ = this->create_wall_timer(std::chrono::duration<double>(1.0 / tf_rate), std::bind(&EKF2DNode::callback_tf_timer, this));
+  try {
+    pub_pose_ = this->create_publisher<geometry_msgs::msg::PoseStamped>("pose", 10);
+    sub_marker_ = this->create_subscription<marker_msgs::msg::MarkerDetection>(
+      "marker", 10, std::bind(&EKF2DNode::callback_marker, this, std::placeholders::_1));
+    sub_initialpose_ = this->create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
+      "initialpose", 10, std::bind(&EKF2DNode::callback_initialpose, this, std::placeholders::_1));
+
+    const double tf_rate = this->get_parameter("tf_rate").as_double();
+    if (tf_rate > 0.0) {
+      timer_tf_ = this->create_wall_timer(std::chrono::duration<double>(1.0 / tf_rate), std::bind(&EKF2DNode::callback_tf_timer, this));
+    }
+  } catch (...) {
+    // the destructor does not run if the constructor throws, so stop the thread here
+    stop_plotting();
+    throw;
   }
 
   RCLCPP_INFO(
     this->get_logger(), "node ready, waiting for marker detections on [%s], publishing [%s] and tf %s -> %s", sub_marker_->get_topic_name(),
     pub_pose_->get_topic_name(), map_frame_.c_str(), odom_frame_.c_str());
+}
+
+EKF2DNode::~EKF2DNode()
+{
+  stop_plotting();
+}
+
+void EKF2DNode::stop_plotting()
+{
+  if (auto plot = std::dynamic_pointer_cast<EKF2DPlot>(ekf_)) {
+    plot->stop();
+  }
+  if (thread_plotting_.joinable()) {
+    thread_plotting_.join();
+  }
 }
 
 void EKF2DNode::declare_parameters()
@@ -129,6 +171,7 @@ void EKF2DNode::declare_parameters()
   this->declare_parameter<double>("initial_yaw", 0.0, startup_only("initial yaw [rad]"));
   this->declare_parameter<double>("initial_sigma_xy", 0.5, startup_only("initial std. dev. of x and y [m]"));
   this->declare_parameter<double>("initial_sigma_yaw", 0.5, startup_only("initial std. dev. of yaw [rad]"));
+  plot_ = this->declare_parameter<bool>("plot", true, startup_only("true: EKF2DPlot with plotting thread, false: plain EKF2D"));
 
   // motion noise: std. dev. grow linearly with the motion between two filter steps
   declare_noise("alpha1", 0.1, "motion noise: rotation noise from rotation [rad/rad]", 2.0);
@@ -228,7 +271,7 @@ bool EKF2DNode::predict(const rclcpp::Time & stamp, tf2::Transform & odom_to_bas
   if (odom_initialized_) {
     // odometry increment expressed in the robot frame of the last step
     const EKF2D::Vec3 u = to_pose2d(odom_to_base_last_.inverse() * odom_to_base);
-    ekf_.predict(u, motion_noise_);
+    ekf_->predict(u, motion_noise_);
   }
   odom_to_base_last_ = odom_to_base;
   stamp_last_ = stamp;
@@ -299,7 +342,7 @@ void EKF2DNode::callback_marker(const marker_msgs::msg::MarkerDetection::SharedP
     }
 
     double d2 = 0.0;
-    const auto result = ekf_.correct(z, landmark, measurement_noise_, &d2);
+    const auto result = ekf_->correct(z, landmark, measurement_noise_, &d2);
     if (result == EKF2D::Result::applied) {
       applied++;
     } else {
@@ -322,7 +365,7 @@ void EKF2DNode::callback_marker(const marker_msgs::msg::MarkerDetection::SharedP
     if (recovery_frames_ > 0 && rejected_frames_ >= recovery_frames_) {
       EKF2D::Mat3 q = EKF2D::Mat3::Zero();
       q.diagonal() << initial_sigma_xy_ * initial_sigma_xy_, initial_sigma_xy_ * initial_sigma_xy_, initial_sigma_yaw_ * initial_sigma_yaw_;
-      ekf_.add_uncertainty(q);
+      ekf_->add_uncertainty(q);
       RCLCPP_WARN(
         this->get_logger(), "all markers rejected for %d frames, uncertainty inflated (sigma xy += %.3f m, yaw += %.3f rad)", rejected_frames_,
         initial_sigma_xy_, initial_sigma_yaw_);
@@ -335,7 +378,7 @@ void EKF2DNode::callback_marker(const marker_msgs::msg::MarkerDetection::SharedP
 
 void EKF2DNode::publish(const rclcpp::Time & stamp, const tf2::Transform & odom_to_base)
 {
-  const EKF2D::Vec3 & mu = ekf_.mu();
+  const EKF2D::Vec3 & mu = ekf_->mu();
   const tf2::Transform map_to_base = to_transform(mu[0], mu[1], mu[2]);
 
   geometry_msgs::msg::PoseStamped pose;
@@ -347,6 +390,8 @@ void EKF2DNode::publish(const rclcpp::Time & stamp, const tf2::Transform & odom_
   // map -> odom = map -> base * (odom -> base)^-1
   map_to_odom_ = map_to_base * odom_to_base.inverse();
   map_to_odom_valid_ = true;
+
+  ekf_->update();  // e.g. EKF2DPlot copies the new state for drawing
 }
 
 void EKF2DNode::callback_initialpose(const geometry_msgs::msg::PoseWithCovarianceStamped::SharedPtr msg)
@@ -370,7 +415,8 @@ void EKF2DNode::callback_initialpose(const geometry_msgs::msg::PoseWithCovarianc
   sigma(2, 2) = std::max(sigma(2, 2), initial_sigma_yaw_ * initial_sigma_yaw_);
 
   std::lock_guard<std::mutex> lock(mutex_);
-  ekf_.init(EKF2D::Vec3(p.position.x, p.position.y, yaw), sigma);
+  ekf_->init(EKF2D::Vec3(p.position.x, p.position.y, yaw), sigma);
+  ekf_->update();
   rejected_frames_ = 0;
   if (odom_initialized_) {
     publish(stamp_last_, odom_to_base_last_);

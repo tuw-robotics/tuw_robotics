@@ -17,6 +17,7 @@ namespace tuw_selfloc
  * so the x-axis of the marker pose points in the direction the marker face is looking.
  * The covariance diagonal is filled with sigma_position (x, y, z) and sigma_yaw (rotation about z),
  * both optional in the file (default 0.0).
+ * environment_size is optional as well (default 5.0).
  */
 class MarkersHdl
 {
@@ -42,6 +43,9 @@ public:
   /// side length of the marker square [m]
   double size() const {return size_;}
 
+  /// side length of the environment the markers are placed in [m]
+  double environment_size() const {return environment_size_;}
+
   /// file the markers were loaded from
   const std::string & path() const {return path_;}
 
@@ -49,6 +53,7 @@ private:
   marker_msgs::msg::MarkerWithCovarianceArray markers_;
   std::string marker_dict_;
   double size_ = 0.0;
+  double environment_size_ = 5.0;
   std::string path_;
 };
 

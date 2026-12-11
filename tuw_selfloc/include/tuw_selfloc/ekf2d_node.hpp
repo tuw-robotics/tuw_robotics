@@ -4,6 +4,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "geometry_msgs/msg/pose_stamped.hpp"
@@ -32,8 +33,10 @@ class EKF2DNode : public rclcpp::Node
 {
 public:
   explicit EKF2DNode(const rclcpp::NodeOptions & options = rclcpp::NodeOptions());
+  ~EKF2DNode() override;
 
 private:
+
   void declare_parameters();
   void read_noise_parameters();
   rcl_interfaces::msg::SetParametersResult callback_validate_parameters(const std::vector<rclcpp::Parameter> & parameters);
@@ -48,6 +51,8 @@ private:
 
   // prediction with the odometry increment up to stamp, false if the odometry is not available
   bool predict(const rclcpp::Time & stamp, tf2::Transform & odom_to_base);
+  // stops EKF2DPlot::draw() (if used) and joins thread_plotting_
+  void stop_plotting();
   // publishes the pose and updates the map -> odom transform
   void publish(const rclcpp::Time & stamp, const tf2::Transform & odom_to_base);
 
@@ -71,6 +76,7 @@ private:
   double transform_tolerance_;  // [s] future dating of the map -> odom tf
   double initial_sigma_xy_;     // [m] initial uncertainty, also used for the recovery
   double initial_sigma_yaw_;    // [rad]
+  bool plot_;                   // true: the filter is an EKF2DPlot and the plotting thread runs
 
   // Parameters (changeable while running)
   EKF2D::MotionNoise motion_noise_;
@@ -82,13 +88,16 @@ private:
 
   // filter state, guarded by mutex_
   std::mutex mutex_;
-  EKF2D ekf_;
+  std::shared_ptr<EKF2D> ekf_;  // created in the constructor
   bool odom_initialized_ = false;     // true once a first odometry pose was received
   tf2::Transform odom_to_base_last_;  // odometry pose at the last filter step
   rclcpp::Time stamp_last_;           // time of the last filter step
   int rejected_frames_ = 0;           // frames in a row with all known markers rejected
   bool map_to_odom_valid_ = false;
   tf2::Transform map_to_odom_;        // correction published as tf
+
+  // plotting thread, runs ekf_->draw(), started in the constructor and joined in the destructor
+  std::thread thread_plotting_;
 };
 
 }  // namespace tuw_selfloc

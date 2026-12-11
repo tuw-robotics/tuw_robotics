@@ -20,10 +20,12 @@ void MarkersHdl::load(const std::string & path)
   marker_msgs::msg::MarkerWithCovarianceArray markers;
   std::string marker_dict;
   double size = 0.0;
+  double environment_size = 5.0;
   try {
     markers.header.frame_id = root["frame_id"].as<std::string>();
     marker_dict = root["marker_dict"] ? root["marker_dict"].as<std::string>() : "";
     size = root["size"] ? root["size"].as<double>() : 0.0;
+    environment_size = root["environment_size"] ? root["environment_size"].as<double>() : 5.0;
     const double sigma_position = root["sigma_position"] ? root["sigma_position"].as<double>() : 0.0;
     const double sigma_yaw = root["sigma_yaw"] ? root["sigma_yaw"].as<double>() : 0.0;
 
@@ -72,6 +74,7 @@ void MarkersHdl::load(const std::string & path)
   markers_ = std::move(markers);
   marker_dict_ = marker_dict;
   size_ = size;
+  environment_size_ = environment_size;
   path_ = path;
 }
 

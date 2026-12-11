@@ -64,6 +64,8 @@ public:
 
   enum class Result { applied, rejected_gate, rejected_invalid };
 
+  virtual ~EKF2D() = default;
+
   /// sets the state and covariance
   void init(const Vec3 & mu, const Mat3 & sigma);
 
@@ -74,7 +76,7 @@ public:
    * correction step with one landmark measurement
    * @param mahalanobis2 optional output: squared Mahalanobis distance of the innovation
    */
-  Result correct(const Measurement & z, const Landmark & landmark, const MeasurementNoise & noise, double * mahalanobis2 = nullptr);
+  virtual Result correct(const Measurement & z, const Landmark & landmark, const MeasurementNoise & noise, double * mahalanobis2 = nullptr);
 
   /// adds q to the covariance (e.g. to recover from an overconfident state)
   void add_uncertainty(const Mat3 & q);
@@ -84,6 +86,12 @@ public:
 
   const Vec3 & mu() const {return mu_;}
   const Mat3 & sigma() const {return sigma_;}
+
+  /// draws the filter state, does nothing here, derived classes (e.g. EKF2DPlot) can override it
+  virtual void draw();
+
+  /// update hook, does nothing here, derived classes (e.g. EKF2DPlot) can override it
+  virtual void update();
 
   /// normalizes an angle to [-pi, pi)
   static double normalize_angle(double a);

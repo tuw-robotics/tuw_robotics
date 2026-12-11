@@ -57,7 +57,7 @@ The config is `ws01/src/imr-robots/imr_bringup/config/aruco_tracker/4x4_50.yml`.
 | `include/tuw_selfloc/ekf2d.hpp`, `src/ekf2d.cpp` | `EKF2D`: the filter maths, no ROS (Eigen only) |
 | `include/tuw_selfloc/ekf2d_node.hpp`, `src/ekf2d_node.cpp` | `EKF2DNode` (component, executable `ekf2D`): parameters, tf, topics |
 | `include/tuw_selfloc/markers_hdl.hpp`, `src/markers_hdl.cpp` | `MarkersHdl`: reads `known_markers.yml` into a `marker_msgs/MarkerWithCovarianceArray` |
-| `config/selfloc/known_markers.yml` | the 16 landmark markers of the `gz_pb_single_player` setup |
+| `config/selfloc/known_markers.yml` | the 4 landmark markers of the `gz_pb_playground` setup |
 
 **Dependencies:** rclcpp, rclcpp_components, ament_index_cpp, marker_msgs, tf2, tf2_ros, tf2_geometry_msgs, geometry_msgs, eigen, yaml_cpp_vendor.
 
@@ -69,7 +69,7 @@ These must stay consistent with each other.
 
 ### Known markers (`known_markers.yml`, `MarkersHdl`)
 
-- **Source:** the poses come from the spawn commands of `m00`–`m15` in `ws01/src/imr-robots/tmux/gz_pb_single_player.yml`. The marker id is the number in the texture file name, `4x4_50-<id>.png`.
+- **Source:** the poses come from the spawn commands of `m00`–`m03` in `ws01/src/imr-robots/tmux/gz_pb_playground.yml`. The marker id is the number in the texture file name, `4x4_50-<id>.png`.
 - **Frame:** `frame_id: "map"`. The coordinates are Gazebo world coordinates, and in the simulation `map` coincides with `world`.
 - **Yaw:** `yaw` is the direction the printed side of the marker faces. In the `visual_marker` model the image is on the plate's +z face. Spawn `pitch:=1.57` turns that face to +x, and spawn `yaw` then rotates it. So the face normal is `(cos(yaw), sin(yaw))`, and all markers face into the field.
 - **Orientation in the message:** `MarkersHdl` stores each marker as a rotation about z by `yaw` only. The x-axis of the stored pose is the face normal.
