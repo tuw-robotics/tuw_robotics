@@ -1,23 +1,23 @@
-#ifndef TUW_SELFLOC_EKF2D__MARKERS_HDL_HPP_
-#define TUW_SELFLOC_EKF2D__MARKERS_HDL_HPP_
+#ifndef TUW_MARKER__MARKERS_HDL_HPP_
+#define TUW_MARKER__MARKERS_HDL_HPP_
 
 #include <string>
 
 #include "marker_msgs/msg/marker_with_covariance.hpp"
 #include "marker_msgs/msg/marker_with_covariance_array.hpp"
 
-namespace tuw_selfloc_ekf2d
+namespace tuw_marker
 {
 /**
  * Handles the known (landmark) markers.
- * Reads the known_markers.yml format (see config/selfloc/known_markers.yml)
+ * Reads the known_markers.yml format (e.g. tuw_selfloc_ekf2d/config/selfloc/known_markers.yml)
  * into a marker_msgs/MarkerWithCovarianceArray.
  *
  * Each marker pose is stored as a 2D pose: position (x, y, z) and a rotation about z by yaw,
  * so the x-axis of the marker pose points in the direction the marker face is looking.
- * The covariance diagonal is filled with sigma_position (x, y, z) and sigma_yaw (rotation about z),
- * both optional in the file (default 0.0).
- * environment_size is optional as well (default 5.0).
+ * The covariance is the optional top-level 'covariance' of the file, which a marker can override
+ * with its own 'covariance'. Both are given either as 6 values (diagonal: variances of
+ * x, y, z, roll, pitch, yaw) or as 36 values (full 6x6 matrix, row-major); missing means zero.
  */
 class MarkersHdl
 {
@@ -37,25 +37,13 @@ public:
   /// known marker with the given id or nullptr if there is none
   const marker_msgs::msg::MarkerWithCovariance * find(int id) const;
 
-  /// marker dictionary name, e.g. "4X4_50"
-  const std::string & marker_dict() const {return marker_dict_;}
-
-  /// side length of the marker square [m]
-  double size() const {return size_;}
-
-  /// side length of the environment the markers are placed in [m]
-  double environment_size() const {return environment_size_;}
-
   /// file the markers were loaded from
   const std::string & path() const {return path_;}
 
 private:
   marker_msgs::msg::MarkerWithCovarianceArray markers_;
-  std::string marker_dict_;
-  double size_ = 0.0;
-  double environment_size_ = 5.0;
   std::string path_;
 };
 
-}  // namespace tuw_selfloc_ekf2d
-#endif  // TUW_SELFLOC_EKF2D__MARKERS_HDL_HPP_
+}  // namespace tuw_marker
+#endif  // TUW_MARKER__MARKERS_HDL_HPP_

@@ -11,14 +11,22 @@
 
   <depend>rclcpp</depend>
   <depend>rclcpp_components</depend>
-  <depend>ament_index_cpp</depend>
   <depend>marker_msgs</depend>
   <depend>tf2</depend>
   <depend>tf2_ros</depend>
   <depend>tf2_geometry_msgs</depend>
   <depend>geometry_msgs</depend>
   <depend>eigen</depend>
-  <depend>yaml_cpp_vendor</depend>
+
+  <!-- launch/demo.launch.py -->
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ros2bag</exec_depend>
+  <exec_depend>rosbag2_storage_mcap</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>marker_rviz_plugin</exec_depend>
+  <exec_depend>tuw_marker</exec_depend>
+  <exec_depend>compressed_image_transport</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

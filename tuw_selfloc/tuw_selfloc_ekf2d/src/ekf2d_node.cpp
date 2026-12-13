@@ -2,11 +2,9 @@
 
 #include <chrono>
 #include <cmath>
-#include <filesystem>
 #include <set>
 #include <string>
 
-#include "ament_index_cpp/get_package_share_path.hpp"
 #include "rclcpp_components/register_node_macro.hpp"
 #include "tf2/LinearMath/Matrix3x3.hpp"
 #include "tf2/LinearMath/Quaternion.hpp"
@@ -42,27 +40,6 @@ EKF2DNode::EKF2DNode(const rclcpp::NodeOptions & options) : Node("ekf2D", option
 {
   declare_parameters();
 
-  // known markers
-  if (!std::filesystem::exists(known_markers_)) {
-    RCLCPP_FATAL(this->get_logger(), "known markers file does not exist: %s", known_markers_.c_str());
-    throw std::runtime_error("known markers file does not exist: " + known_markers_);
-  }
-  try {
-    markers_hdl_.load(known_markers_);
-  } catch (const std::runtime_error & ex) {
-    RCLCPP_FATAL(this->get_logger(), "%s", ex.what());
-    throw;
-  }
-  RCLCPP_INFO(
-    this->get_logger(), "%zu known markers (%s, size %.3f m) in frame [%s], environment size %.2f m, loaded from %s",
-    markers_hdl_.markers().markers.size(), markers_hdl_.marker_dict().c_str(), markers_hdl_.size(),
-    markers_hdl_.markers().header.frame_id.c_str(), markers_hdl_.environment_size(), known_markers_.c_str());
-  if (markers_hdl_.markers().header.frame_id != map_frame_) {
-    RCLCPP_WARN(
-      this->get_logger(), "known markers are in frame [%s] but map_frame is [%s], both are assumed to be identical",
-      markers_hdl_.markers().header.frame_id.c_str(), map_frame_.c_str());
-  }
-
   // initial state
   {
     const double x = this->get_parameter("initial_x").as_double();
@@ -85,8 +62,10 @@ EKF2DNode::EKF2DNode(const rclcpp::NodeOptions & options) : Node("ekf2D", option
   tf_broadcaster_ = std::make_shared<tf2_ros::TransformBroadcaster>(this);
 
   pub_pose_ = this->create_publisher<geometry_msgs::msg::PoseWithCovarianceStamped>("pose", 10);
+  sub_marker_map_ = this->create_subscription<marker_msgs::msg::MarkerWithCovarianceArray>(
+    "marker/map", 10, std::bind(&EKF2DNode::callback_marker_map, this, std::placeholders::_1));
   sub_marker_ = this->create_subscription<marker_msgs::msg::MarkerDetection>(
-    "marker", 10, std::bind(&EKF2DNode::callback_marker, this, std::placeholders::_1));
+    "marker/detection", 10, std::bind(&EKF2DNode::callback_marker, this, std::placeholders::_1));
   sub_initialpose_ = this->create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
     "initialpose", 10, std::bind(&EKF2DNode::callback_initialpose, this, std::placeholders::_1));
 
@@ -96,8 +75,8 @@ EKF2DNode::EKF2DNode(const rclcpp::NodeOptions & options) : Node("ekf2D", option
   }
 
   RCLCPP_INFO(
-    this->get_logger(), "node ready, waiting for marker detections on [%s], publishing [%s] and tf %s -> %s", sub_marker_->get_topic_name(),
-    pub_pose_->get_topic_name(), map_frame_.c_str(), odom_frame_.c_str());
+    this->get_logger(), "node ready, waiting for the marker map on [%s] and detections on [%s], publishing [%s] and tf %s -> %s",
+    sub_marker_map_->get_topic_name(), sub_marker_->get_topic_name(), pub_pose_->get_topic_name(), map_frame_.c_str(), odom_frame_.c_str());
 }
 
 EKF2DNode::~EKF2DNode() = default;
@@ -120,9 +99,6 @@ void EKF2DNode::declare_parameters()
       this->declare_parameter<double>(name, default_value, d);
     };
 
-  // default: installed copy of config/selfloc/known_markers.yml
-  const std::string default_known_markers = (ament_index_cpp::get_package_share_path("tuw_selfloc_ekf2d") / "config" / "selfloc" / "known_markers.yml").string();
-  known_markers_ = this->declare_parameter<std::string>("known_markers", default_known_markers, startup_only("path to the yaml file with the known marker poses"));
   map_frame_ = this->declare_parameter<std::string>("map_frame", "map", startup_only("frame of the estimated pose and the known markers"));
   odom_frame_ = this->declare_parameter<std::string>("odom_frame", "odom", startup_only("odometry frame, the node publishes the tf map_frame -> odom_frame"));
   base_frame_ = this->declare_parameter<std::string>("base_frame", "base_link", startup_only("robot frame"));
@@ -251,6 +227,12 @@ void EKF2DNode::callback_marker(const marker_msgs::msg::MarkerDetection::SharedP
   if (!predict(stamp, odom_to_base)) {
     return;
   }
+  if (landmarks_.empty()) {
+    // prediction only until the known markers are there
+    RCLCPP_WARN_THROTTLE(
+      this->get_logger(), *this->get_clock(), 5000, "no marker map received on [%s] yet, detections are not used",
+      sub_marker_map_->get_topic_name());
+  }
 
   // sensor pose on the robot (only needed if there are markers, empty detections may have a different frame)
   bool have_sensor = false;
@@ -258,11 +240,11 @@ void EKF2DNode::callback_marker(const marker_msgs::msg::MarkerDetection::SharedP
   int applied = 0;
   int gated = 0;
   for (const auto & marker : msg->markers) {
-    if (marker.ids.empty()) {
+    if (marker.ids.empty() || landmarks_.empty()) {
       continue;
     }
-    const auto * known = markers_hdl_.find(marker.ids[0]);
-    if (known == nullptr) {
+    const auto known = landmarks_.find(marker.ids[0]);
+    if (known == landmarks_.end()) {
       RCLCPP_WARN_THROTTLE(this->get_logger(), *this->get_clock(), 5000, "marker %d is not a known marker, ignored", marker.ids[0]);
       continue;
     }
@@ -290,20 +272,8 @@ void EKF2DNode::callback_marker(const marker_msgs::msg::MarkerDetection::SharedP
     z.bearing = std::atan2(p.y(), p.x());
     z.orientation = std::atan2(normal.y(), normal.x());
 
-    // known marker: 2D pose and covariance of x, y, yaw
-    EKF2D::Landmark landmark;
-    const auto & kp = known->marker.pose;
-    landmark.pose = EKF2D::Vec3(kp.position.x, kp.position.y, yaw_of(tf2::Quaternion(kp.orientation.x, kp.orientation.y, kp.orientation.z, kp.orientation.w)));
-    const auto & c = known->covariance;
-    const int idx[3] = {0, 1, 5};  // x, y, rotation about z in the 6x6 covariance
-    for (int i = 0; i < 3; i++) {
-      for (int j = 0; j < 3; j++) {
-        landmark.cov(i, j) = c[idx[i] * 6 + idx[j]];
-      }
-    }
-
     double d2 = 0.0;
-    const auto result = ekf_->correct(z, landmark, measurement_noise_, &d2);
+    const auto result = ekf_->correct(z, known->second, measurement_noise_, &d2);
     if (result == EKF2D::Result::applied) {
       applied++;
     } else {
@@ -359,6 +329,41 @@ void EKF2DNode::publish(const rclcpp::Time & stamp, const tf2::Transform & odom_
   // map -> odom = map -> base * (odom -> base)^-1
   map_to_odom_ = map_to_base * odom_to_base.inverse();
   map_to_odom_valid_ = true;
+}
+
+void EKF2DNode::callback_marker_map(const marker_msgs::msg::MarkerWithCovarianceArray::SharedPtr msg)
+{
+  // known marker: 2D pose and covariance of x, y, yaw
+  std::map<int, EKF2D::Landmark> landmarks;
+  for (const auto & m : msg->markers) {
+    if (m.marker.ids.empty()) {
+      continue;
+    }
+    EKF2D::Landmark landmark;
+    const auto & kp = m.marker.pose;
+    landmark.pose = EKF2D::Vec3(kp.position.x, kp.position.y, yaw_of(tf2::Quaternion(kp.orientation.x, kp.orientation.y, kp.orientation.z, kp.orientation.w)));
+    const auto & c = m.covariance;
+    const int idx[3] = {0, 1, 5};  // x, y, rotation about z in the 6x6 covariance
+    for (int i = 0; i < 3; i++) {
+      for (int j = 0; j < 3; j++) {
+        landmark.cov(i, j) = c[idx[i] * 6 + idx[j]];
+      }
+    }
+    landmarks[m.marker.ids[0]] = landmark;
+  }
+
+  std::lock_guard<std::mutex> lock(mutex_);
+  const bool changed = landmarks.size() != landmarks_.size() || msg->header.frame_id != landmarks_frame_;
+  if (changed) {
+    RCLCPP_INFO(this->get_logger(), "marker map: %zu known markers in frame [%s]", landmarks.size(), msg->header.frame_id.c_str());
+    if (msg->header.frame_id != map_frame_) {
+      RCLCPP_WARN(
+        this->get_logger(), "known markers are in frame [%s] but map_frame is [%s], both are assumed to be identical",
+        msg->header.frame_id.c_str(), map_frame_.c_str());
+    }
+  }
+  landmarks_ = std::move(landmarks);
+  landmarks_frame_ = msg->header.frame_id;
 }
 
 void EKF2DNode::callback_initialpose(const geometry_msgs::msg::PoseWithCovarianceStamped::SharedPtr msg)

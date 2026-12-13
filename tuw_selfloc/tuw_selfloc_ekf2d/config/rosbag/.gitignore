@@ -1,0 +1,2 @@
+# keep bag files (subfolders) out of git, only this folder is committed
+*/
