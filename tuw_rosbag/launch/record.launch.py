@@ -1,0 +1,88 @@
+"""Record a rosbag into tuw_rosbag/rosbag.
+
+  ros2 launch tuw_rosbag record.launch.py                       # topic set 'default' of /p1a
+  ros2 launch tuw_rosbag record.launch.py topic_set:=camera     # TOPICS_CAMERA
+  ros2 launch tuw_rosbag record.launch.py topic_set:=self_loc   # TOPICS_SELF_LOC
+  ros2 launch tuw_rosbag record.launch.py namespace:=p2a
+  ros2 launch tuw_rosbag record.launch.py all:=true             # every topic
+
+Topics without a leading '/' are taken relative to the namespace, '/clock' stays global.
+"""
+
+import os
+import sys
+from datetime import datetime
+
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, LogInfo, OpaqueFunction
+from launch.substitutions import LaunchConfiguration
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from bag_dir import default_bag_dir  # noqa: E402
+
+TOPICS_SELF_LOC = [
+    '/clock',
+    'tf', 'tf_static',
+    'robot_description',
+    'camera/image_raw', 'camera/camera_info',
+    'ground_truth/pose',
+    'marker', 'aruco_detections',
+]
+
+TOPICS_CAMERA = [
+    '/clock',
+    'tf', 'tf_static',
+    'robot_description',
+    'camera/image_raw', 'camera/camera_info',
+    'ground_truth/pose',
+]
+
+# values of the launch argument topic_set
+TOPIC_SETS = {
+    'default': TOPICS_SELF_LOC,
+    'self_loc': TOPICS_SELF_LOC,
+    'camera': TOPICS_CAMERA,
+}
+
+def launch_setup(context):
+    namespace = LaunchConfiguration('namespace').perform(context).strip('/')
+    bag_dir = LaunchConfiguration('bag_dir').perform(context)
+    bag_name = LaunchConfiguration('bag_name').perform(context)
+    record_all = LaunchConfiguration('all').perform(context).lower() in ('true', '1')
+    topics = TOPIC_SETS[LaunchConfiguration('topic_set').perform(context)]
+
+    if not bag_name:
+        prefix = namespace.replace('/', '_') or 'bag'
+        bag_name = prefix + '_' + datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
+    os.makedirs(bag_dir, exist_ok=True)
+    output = os.path.join(bag_dir, bag_name)
+
+    cmd = ['ros2', 'bag', 'record', '-o', output]
+    if record_all:
+        cmd.append('--all-topics')
+    else:
+        cmd.append('--topics')
+        for t in topics:
+            cmd.append(t if t.startswith('/') or not namespace else '/' + namespace + '/' + t)
+
+    return [
+        LogInfo(msg='recording into ' + output + ': ' + ' '.join(cmd[cmd.index('-o') + 2:])),
+        ExecuteProcess(cmd=cmd, output='screen'),
+    ]
+
+
+def generate_launch_description():
+    return LaunchDescription([
+        DeclareLaunchArgument('namespace', default_value='p1a',
+                              description='namespace of the relative topics'),
+        DeclareLaunchArgument('bag_dir', default_value=default_bag_dir(),
+                              description='folder the bag is written to'),
+        DeclareLaunchArgument('bag_name', default_value='',
+                              description='bag name, default <namespace>_<date>_<time>'),
+        DeclareLaunchArgument('all', default_value='false',
+                              description='record all topics'),
+        DeclareLaunchArgument('topic_set', default_value='default',
+                              choices=list(TOPIC_SETS),
+                              description='topics to record: ' + ', '.join(TOPIC_SETS)),
+        OpaqueFunction(function=launch_setup),
+    ])

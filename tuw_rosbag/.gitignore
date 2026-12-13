@@ -1,0 +1,3 @@
+# recorded bags stay local, only the empty folder is kept
+rosbag/*
+!rosbag/.gitkeep
