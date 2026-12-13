@@ -34,7 +34,7 @@ const std::unordered_multimap<libcamera::PixelFormat, FormatMapping> FORMAT_MAP{
   direct(lc::RGB888, ros::BGR8),
   direct(lc::BGR888, ros::RGB8),
   direct(lc::ABGR8888, ros::RGBA8),
-  direct(lc::ARGB8888, ros::BGRA16),
+  direct(lc::ARGB8888, ros::BGRA8),
   // Color 16 bit
   direct(lc::RGB161616, ros::BGR16),
   direct(lc::BGR161616, ros::RGB16),

@@ -3,6 +3,7 @@
 
 #include <libcamera/request.h>
 
+#include <atomic>
 #include <camera_info_manager/camera_info_manager.hpp>
 #include <rclcpp/guard_condition.hpp>
 #include <rclcpp/node.hpp>
@@ -39,10 +40,15 @@ private:
   struct RequestContext
   {
     RequestContext(size_t idx, std::shared_ptr<libcamera::Camera> camera);
+    // std::atomic is not movable, but std::vector needs a move constructor;
+    // only used while request_ctx is filled, before the camera is started
+    RequestContext(RequestContext && other) noexcept
+    : request(std::move(other.request)), control_seq(other.control_seq), waiting(other.waiting.load()) {}
 
     std::unique_ptr<libcamera::Request> request;
     uint32_t control_seq{};
-    bool waiting{};
+    // set in handle() (libcamera thread), cleared in execute() (executor thread)
+    std::atomic<bool> waiting{false};
   };
 
   rclcpp::GuardCondition::SharedPtr gc;

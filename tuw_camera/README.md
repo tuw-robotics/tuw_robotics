@@ -385,7 +385,7 @@ defined in [`convert.cpp`](src/capture/convert.cpp):
 | `RGB888` | `bgr8` | `Image` |
 | `BGR888` | `rgb8` | `Image` |
 | `ABGR8888` | `rgba8` | `Image` |
-| `ARGB8888` | `bgra16` | `Image` |
+| `ARGB8888` | `bgra8` | `Image` |
 | `RGB161616` | `bgr16` | `Image` |
 | `BGR161616` | `rgb16` | `Image` |
 | `MJPEG` | `bgr8` (decoded) | `Image` |
