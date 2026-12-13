@@ -1,4 +1,4 @@
-#include "tuw_selfloc/ekf2d_node.hpp"
+#include "tuw_selfloc_ekf2d/ekf2d_node.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -13,7 +13,7 @@
 #include "tf2/exceptions.hpp"
 #include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
 
-using namespace tuw_selfloc;
+using namespace tuw_selfloc_ekf2d;
 
 namespace
 {
@@ -121,7 +121,7 @@ void EKF2DNode::declare_parameters()
     };
 
   // default: installed copy of config/selfloc/known_markers.yml
-  const std::string default_known_markers = (ament_index_cpp::get_package_share_path("tuw_selfloc") / "config" / "selfloc" / "known_markers.yml").string();
+  const std::string default_known_markers = (ament_index_cpp::get_package_share_path("tuw_selfloc_ekf2d") / "config" / "selfloc" / "known_markers.yml").string();
   known_markers_ = this->declare_parameter<std::string>("known_markers", default_known_markers, startup_only("path to the yaml file with the known marker poses"));
   map_frame_ = this->declare_parameter<std::string>("map_frame", "map", startup_only("frame of the estimated pose and the known markers"));
   odom_frame_ = this->declare_parameter<std::string>("odom_frame", "odom", startup_only("odometry frame, the node publishes the tf map_frame -> odom_frame"));
@@ -407,4 +407,4 @@ void EKF2DNode::callback_tf_timer()
   tf_broadcaster_->sendTransform(t);
 }
 
-RCLCPP_COMPONENTS_REGISTER_NODE(tuw_selfloc::EKF2DNode)
+RCLCPP_COMPONENTS_REGISTER_NODE(tuw_selfloc_ekf2d::EKF2DNode)

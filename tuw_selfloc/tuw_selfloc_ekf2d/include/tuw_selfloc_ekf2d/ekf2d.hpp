@@ -1,9 +1,9 @@
-#ifndef TUW_SELFLOC__EKF2D_HPP_
-#define TUW_SELFLOC__EKF2D_HPP_
+#ifndef TUW_SELFLOC_EKF2D__EKF2D_HPP_
+#define TUW_SELFLOC_EKF2D__EKF2D_HPP_
 
 #include <Eigen/Dense>
 
-namespace tuw_selfloc
+namespace tuw_selfloc_ekf2d
 {
 /**
  * Extended Kalman filter for a robot pose in 2D, without ROS dependencies.
@@ -95,5 +95,5 @@ private:
   Mat3 sigma_ = Mat3::Identity();
 };
 
-}  // namespace tuw_selfloc
-#endif  // TUW_SELFLOC__EKF2D_HPP_
+}  // namespace tuw_selfloc_ekf2d
+#endif  // TUW_SELFLOC_EKF2D__EKF2D_HPP_

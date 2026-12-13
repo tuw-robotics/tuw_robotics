@@ -1,4 +1,4 @@
-# tuw_selfloc: background information on the ekf2D work
+# tuw_selfloc_ekf2d: background information on the ekf2D work
 
 How the package was built and why, which conventions it relies on, how it was tested, and what is still open.
 Written 2026-12-02, together with Claude.
@@ -54,9 +54,9 @@ The config is `ws01/src/imr-robots/imr_bringup/config/aruco_tracker/4x4_50.yml`.
 
 | file | content |
 |---|---|
-| `include/tuw_selfloc/ekf2d.hpp`, `src/ekf2d.cpp` | `EKF2D`: the filter maths, no ROS (Eigen only) |
-| `include/tuw_selfloc/ekf2d_node.hpp`, `src/ekf2d_node.cpp` | `EKF2DNode` (component, executable `ekf2D`): parameters, tf, topics |
-| `include/tuw_selfloc/markers_hdl.hpp`, `src/markers_hdl.cpp` | `MarkersHdl`: reads `known_markers.yml` into a `marker_msgs/MarkerWithCovarianceArray` |
+| `include/tuw_selfloc_ekf2d/ekf2d.hpp`, `src/ekf2d.cpp` | `EKF2D`: the filter maths, no ROS (Eigen only) |
+| `include/tuw_selfloc_ekf2d/ekf2d_node.hpp`, `src/ekf2d_node.cpp` | `EKF2DNode` (component, executable `ekf2D`): parameters, tf, topics |
+| `include/tuw_selfloc_ekf2d/markers_hdl.hpp`, `src/markers_hdl.cpp` | `MarkersHdl`: reads `known_markers.yml` into a `marker_msgs/MarkerWithCovarianceArray` |
 | `config/selfloc/known_markers.yml` | the 4 landmark markers of the `gz_pb_playground` setup |
 
 **Dependencies:** rclcpp, rclcpp_components, ament_index_cpp, marker_msgs, tf2, tf2_ros, tf2_geometry_msgs, geometry_msgs, eigen, yaml_cpp_vendor.
@@ -262,7 +262,7 @@ Before the recovery step, a second blind turn built on the error and ended 1.66 
 ## Running it
 
 ```
-ros2 run tuw_selfloc ekf2D --ros-args -p use_sim_time:=true -p initial_x:=-1.0 -p initial_y:=1.0 -p initial_yaw:=-0.9
+ros2 run tuw_selfloc_ekf2d ekf2D --ros-args -p use_sim_time:=true -p initial_x:=-1.0 -p initial_y:=1.0 -p initial_yaw:=-0.9
 ```
 
 The initial values above match the tmux defaults `x1`, `y1` and `yaw1`. A natural place for this command is the `tf_map->odom` pane in the tmux file, which is still empty.

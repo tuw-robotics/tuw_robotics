@@ -1,5 +1,5 @@
-#ifndef TUW_SELFLOC__EKF2D_NODE_HPP_
-#define TUW_SELFLOC__EKF2D_NODE_HPP_
+#ifndef TUW_SELFLOC_EKF2D__EKF2D_NODE_HPP_
+#define TUW_SELFLOC_EKF2D__EKF2D_NODE_HPP_
 
 #include <memory>
 #include <mutex>
@@ -13,10 +13,10 @@
 #include "tf2_ros/buffer.hpp"
 #include "tf2_ros/transform_broadcaster.hpp"
 #include "tf2_ros/transform_listener.hpp"
-#include "tuw_selfloc/ekf2d.hpp"
-#include "tuw_selfloc/markers_hdl.hpp"
+#include "tuw_selfloc_ekf2d/ekf2d.hpp"
+#include "tuw_selfloc_ekf2d/markers_hdl.hpp"
 
-namespace tuw_selfloc
+namespace tuw_selfloc_ekf2d
 {
 /**
  * Self-localization with an EKF in 2D using known markers.
@@ -92,5 +92,5 @@ private:
   tf2::Transform map_to_odom_;        // correction published as tf
 };
 
-}  // namespace tuw_selfloc
-#endif  // TUW_SELFLOC__EKF2D_NODE_HPP_
+}  // namespace tuw_selfloc_ekf2d
+#endif  // TUW_SELFLOC_EKF2D__EKF2D_NODE_HPP_

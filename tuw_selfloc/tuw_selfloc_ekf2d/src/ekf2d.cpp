@@ -1,8 +1,8 @@
-#include "tuw_selfloc/ekf2d.hpp"
+#include "tuw_selfloc_ekf2d/ekf2d.hpp"
 
 #include <cmath>
 
-using namespace tuw_selfloc;
+using namespace tuw_selfloc_ekf2d;
 
 double EKF2D::normalize_angle(double a)
 {

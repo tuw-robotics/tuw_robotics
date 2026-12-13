@@ -1,12 +1,12 @@
-#ifndef TUW_SELFLOC__MARKERS_HDL_HPP_
-#define TUW_SELFLOC__MARKERS_HDL_HPP_
+#ifndef TUW_SELFLOC_EKF2D__MARKERS_HDL_HPP_
+#define TUW_SELFLOC_EKF2D__MARKERS_HDL_HPP_
 
 #include <string>
 
 #include "marker_msgs/msg/marker_with_covariance.hpp"
 #include "marker_msgs/msg/marker_with_covariance_array.hpp"
 
-namespace tuw_selfloc
+namespace tuw_selfloc_ekf2d
 {
 /**
  * Handles the known (landmark) markers.
@@ -57,5 +57,5 @@ private:
   std::string path_;
 };
 
-}  // namespace tuw_selfloc
-#endif  // TUW_SELFLOC__MARKERS_HDL_HPP_
+}  // namespace tuw_selfloc_ekf2d
+#endif  // TUW_SELFLOC_EKF2D__MARKERS_HDL_HPP_

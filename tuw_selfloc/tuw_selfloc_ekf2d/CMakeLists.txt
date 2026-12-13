@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(tuw_selfloc)
+project(tuw_selfloc_ekf2d)
 
 if(NOT CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 17)
@@ -44,7 +44,7 @@ target_link_libraries(ekf2d_node PUBLIC
   yaml-cpp::yaml-cpp
 )
 
-rclcpp_components_register_node(ekf2d_node PLUGIN "tuw_selfloc::EKF2DNode" EXECUTABLE ekf2D)
+rclcpp_components_register_node(ekf2d_node PLUGIN "tuw_selfloc_ekf2d::EKF2DNode" EXECUTABLE ekf2D)
 
 install(DIRECTORY include
   DESTINATION include

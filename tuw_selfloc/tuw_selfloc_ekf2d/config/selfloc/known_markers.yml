@@ -1,4 +1,4 @@
-# Known (landmark) markers for tuw_selfloc
+# Known (landmark) markers for tuw_selfloc_ekf2d
 #
 # Source: ws01/src/imr-robots/tmux/gz_pb_playground.yml (entities m00 .. m07)
 # Each marker is an ArUco 4X4_50 marker; the id equals the texture number
