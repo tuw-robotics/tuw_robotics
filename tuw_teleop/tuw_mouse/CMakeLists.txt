@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8...3.28)
-project(tuw_mouse_teleop)
+project(tuw_mouse)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
@@ -12,23 +12,23 @@ find_package(rclcpp_components REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(OpenCV REQUIRED COMPONENTS core highgui)
 
-# node as component, ros2 run uses the generated executable mouse_teleop_node
-add_library(tuw_mouse_teleop_node SHARED src/mouse_teleop_node.cpp)
-target_include_directories(tuw_mouse_teleop_node PUBLIC
+# node as component, ros2 run uses the generated executable teleop
+add_library(tuw_mouse_node SHARED src/mouse_teleop_node.cpp)
+target_include_directories(tuw_mouse_node PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include/${PROJECT_NAME}>)
-target_compile_features(tuw_mouse_teleop_node PUBLIC cxx_std_17)
-target_link_libraries(tuw_mouse_teleop_node PUBLIC
+target_compile_features(tuw_mouse_node PUBLIC cxx_std_17)
+target_link_libraries(tuw_mouse_node PUBLIC
   rclcpp::rclcpp
   rclcpp_components::component
   ${geometry_msgs_TARGETS}
   ${OpenCV_LIBS}
 )
-rclcpp_components_register_node(tuw_mouse_teleop_node
-  PLUGIN "tuw_mouse_teleop::MouseTeleopNode"
-  EXECUTABLE mouse_teleop_node)
+rclcpp_components_register_node(tuw_mouse_node
+  PLUGIN "tuw_mouse::MouseTeleopNode"
+  EXECUTABLE teleop)
 
-install(TARGETS tuw_mouse_teleop_node
+install(TARGETS tuw_mouse_node
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin)

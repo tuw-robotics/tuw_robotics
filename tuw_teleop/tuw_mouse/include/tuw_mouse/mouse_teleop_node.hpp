@@ -1,11 +1,11 @@
-#ifndef TUW_MOUSE_TELEOP__MOUSE_TELEOP_NODE_HPP_
-#define TUW_MOUSE_TELEOP__MOUSE_TELEOP_NODE_HPP_
+#ifndef TUW_MOUSE__MOUSE_TELEOP_NODE_HPP_
+#define TUW_MOUSE__MOUSE_TELEOP_NODE_HPP_
 
 #include <geometry_msgs/msg/twist_stamped.hpp>
 #include <opencv2/core.hpp>
 #include <rclcpp/rclcpp.hpp>
 
-namespace tuw_mouse_teleop
+namespace tuw_mouse
 {
 
 /**
@@ -29,6 +29,6 @@ private:
   cv::Mat canvas_;     ///< image shown in the window
 };
 
-}  // namespace tuw_mouse_teleop
+}  // namespace tuw_mouse
 
-#endif  // TUW_MOUSE_TELEOP__MOUSE_TELEOP_NODE_HPP_
+#endif  // TUW_MOUSE__MOUSE_TELEOP_NODE_HPP_

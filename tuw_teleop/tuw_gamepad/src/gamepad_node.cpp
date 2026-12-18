@@ -1,6 +1,7 @@
 #include "tuw_gamepad/gamepad_node.hpp"
 
 #include <filesystem>
+#include <rclcpp_components/register_node_macro.hpp>
 
 #include "tuw_gamepad/joystick.hpp"
 
@@ -10,8 +11,8 @@ using std::placeholders::_3;
 
 using namespace tuw_gamepad;
 
-Gamepad::Gamepad(const std::string & node_name)
-: Node(node_name)
+Gamepad::Gamepad(const rclcpp::NodeOptions & options)
+: Node("Gamepad", options)
 {
   declare_parameters();
   read_static_parameters();
@@ -171,3 +172,5 @@ void Gamepad::read_static_parameters()
   get_parameter_and_log("device", device_);
   get_parameter_and_log("debug", debug_);
 }
+
+RCLCPP_COMPONENTS_REGISTER_NODE(tuw_gamepad::Gamepad)

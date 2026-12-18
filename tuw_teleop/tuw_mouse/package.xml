@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>tuw_mouse_teleop</name>
+  <name>tuw_mouse</name>
   <version>0.0.0</version>
-  <description>tuw_mouse_teleop publishes motion commands as geometry_msgs/TwistStamped based on mouse input.</description>
+  <description>tuw_mouse publishes motion commands as geometry_msgs/TwistStamped based on mouse input.</description>
   <maintainer email="markus.bader@tuwien.ac.at">Markus Bader</maintainer>
   <license>BSD-3-Clause</license>
 

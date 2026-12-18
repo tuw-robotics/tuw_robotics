@@ -17,7 +17,7 @@ namespace tuw_gamepad
 class Gamepad : public tuw::Node
 {
 public:
-  Gamepad(const std::string & node_name);
+  explicit Gamepad(const rclcpp::NodeOptions & options = rclcpp::NodeOptions());
 
 private:
   const std::string topic_name_cmd_to_provide_{"cmd_vel"};  /// topic name to provide twist commands

@@ -6,7 +6,7 @@ ROS2 package collection from TU Wien robotics lab.
 - [tuw_camera](./tuw_vision/tuw_camera/README.md): libcamera based camera driver for USB (UVC) webcams and Raspberry Pi camera modules, with format conversion (e.g. YUYV → mono8), camera_info / calibration support and image_transport republishing.
 - [tuw_checkerboard](./tuw_vision/tuw_checkerboard/README.md): Detects a checkerboard with OpenCV and publishes its pose relative to the camera as tf, marker_msgs and geometry_msgs/PoseStamped.
 - [tuw_gamepad](./tuw_teleop/tuw_gamepad/README.md): This package is a simple gamepad/joy node. it works perfectly with an F710 Wireless Gamepad built by Logitech.
-- [tuw_mouse_teleop](./tuw_teleop/tuw_mouse_teleop/README.md): Teleoperation with the mouse, publishes geometry_msgs/TwistStamped (currently a dummy node).
+- [tuw_mouse](./tuw_teleop/tuw_mouse/README.md): Teleoperation with the mouse, publishes geometry_msgs/TwistStamped; linear_x and angular_z are set with two sliders in an OpenCV window.
 - [tuw_json](./tuw_utils/tuw_json/README.md): This package allows to read and write tuw_msgs into json files
 - [tuw_rviz_shapes](./tuw_rviz/tuw_rviz_shapes): RViz2 plugins for tuw_msgs 
 - [tuw_rviz_marker](./tuw_rviz/tuw_rviz_marker/README.md): RViz2 plugins to visualize marker_msgs (MarkerDetection, MarkerWithCovariance, MarkerWithCovarianceArray).

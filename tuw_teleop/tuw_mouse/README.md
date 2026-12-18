@@ -1,12 +1,12 @@
-# tuw_mouse_teleop
+# tuw_mouse
 
 Teleoperation with the mouse: publishes motion commands as `geometry_msgs/msg/TwistStamped`.
 
-At the moment `mouse_teleop_node` opens a window with two sliders for `linear_x` and `angular_z` (0.0 ... 1.0) and publishes the twist with a fixed rate.
+At the moment `teleop` opens a window with two sliders for `linear_x` and `angular_z` (0.0 ... 1.0) and publishes the twist with a fixed rate.
 
 ```bash
-ros2 run tuw_mouse_teleop mouse_teleop_node
-ros2 run tuw_mouse_teleop mouse_teleop_node --ros-args -p linear_x:=0.2 -p angular_z:=0.5 -p rate:=20.0 -r cmd_vel:=/r0/cmd_vel
+ros2 run tuw_mouse teleop
+ros2 run tuw_mouse teleop --ros-args -p linear_x:=0.2 -p angular_z:=0.5 -p rate:=20.0 -r cmd_vel:=/r0/cmd_vel
 ```
 
 | parameter   | default     | description                     |

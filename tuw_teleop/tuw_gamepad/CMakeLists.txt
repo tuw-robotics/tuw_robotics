@@ -8,29 +8,41 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_components REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(tuw REQUIRED)
 
-add_library(joystick src/joystick.cpp)
+add_library(joystick STATIC src/joystick.cpp)
+set_target_properties(joystick PROPERTIES POSITION_INDEPENDENT_CODE ON)  # linked into the shared component library
 target_include_directories(joystick PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include/${PROJECT_NAME}>)
 
-add_executable(gamepad_node src/gamepad_standalone.cpp src/gamepad_node.cpp)
-target_include_directories(gamepad_node PUBLIC
+# node as component, ros2 run uses the generated executable gamepad_node
+add_library(tuw_gamepad_node SHARED src/gamepad_node.cpp)
+target_include_directories(tuw_gamepad_node PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include/${PROJECT_NAME}>)
-target_compile_features(gamepad_node PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
-target_link_libraries(gamepad_node
-  rclcpp::rclcpp  
+target_compile_features(tuw_gamepad_node PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
+target_link_libraries(tuw_gamepad_node PUBLIC
+  rclcpp::rclcpp
+  rclcpp_components::component
   ${geometry_msgs_TARGETS}
   ${tuw_TARGETS}
   joystick
 )
+rclcpp_components_register_node(tuw_gamepad_node
+  PLUGIN "tuw_gamepad::Gamepad"
+  EXECUTABLE gamepad_node)
 
 add_executable(joystick_reader src/joystick_reader.cpp)
 
-install(TARGETS gamepad_node joystick_reader
+install(TARGETS tuw_gamepad_node
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin)
+
+install(TARGETS joystick_reader
   DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)

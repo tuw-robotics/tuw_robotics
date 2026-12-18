@@ -1,4 +1,4 @@
-#include "tuw_mouse_teleop/mouse_teleop_node.hpp"
+#include "tuw_mouse/mouse_teleop_node.hpp"
 
 #include <chrono>
 #include <memory>
@@ -6,7 +6,7 @@
 #include <opencv2/highgui.hpp>
 #include <rclcpp_components/register_node_macro.hpp>
 
-using namespace tuw_mouse_teleop;
+using namespace tuw_mouse;
 
 namespace
 {
@@ -60,4 +60,4 @@ void MouseTeleopNode::on_timer()
   pub_cmd_->publish(msg);
 }
 
-RCLCPP_COMPONENTS_REGISTER_NODE(tuw_mouse_teleop::MouseTeleopNode)
+RCLCPP_COMPONENTS_REGISTER_NODE(tuw_mouse::MouseTeleopNode)
