@@ -21,7 +21,7 @@ camera/image_raw ──> aruco_tracker (ws00/src/ros_aruco_opencv) ──> marke
                                                                         │
 tf odom -> base_link (diff_drive_controller) ──────────────────────────┤
 tf base_link -> sensor frame (robot_state_publisher) ──────────────────┤
-playground-180x300.yml ──> tuw_marker marker_server ──> marker/map ─────────┤
+playground-180x300.yml ──> marker_server ──> marker/map ───────────────┤
                                                                         v
                                                     ekf2D ──> pose (PoseWithCovarianceStamped, map)
                                                           ──> tf map -> odom
@@ -56,11 +56,11 @@ The config is `ws01/src/imr-robots/imr_bringup/config/aruco_tracker/4x4_50.yml`.
 |---|---|
 | `include/tuw_selfloc_ekf2d/ekf2d.hpp`, `src/ekf2d.cpp` | `EKF2D`: the filter maths, no ROS (Eigen only) |
 | `include/tuw_selfloc_ekf2d/ekf2d_node.hpp`, `src/ekf2d_node.cpp` | `EKF2DNode` (component, executable `ekf2D`): parameters, tf, topics |
-| `../tuw_marker` (package `tuw_marker`, separate) | `marker_server` publishes a markers file on `marker/map`; `ekf2D` subscribes to it, no link dependency |
-| `config/selfloc/playground-180x300.yml` | the 8 landmark markers of the real playground (same as `tuw_marker/config/marker_map/`), used by the demo |
+| package `marker_server` ([tuw_marker](https://github.com/tuw-robotics/tuw_marker) repository, separate) | `marker_server` publishes a markers file on `marker/map`; `ekf2D` subscribes to it, no link dependency |
+| `config/marker_server/playground-180x300.yml` | the 8 landmark markers of the real playground (same as `marker_server/config/marker_server/`), used by the demo |
 | `config/selfloc/ekf2d.yml` | all `ekf2D` parameters with their defaults, used by the demo |
 
-**Dependencies:** rclcpp, rclcpp_components, marker_msgs, tf2, tf2_ros, tf2_geometry_msgs, geometry_msgs, eigen. The demo launch file needs `tuw_marker` at runtime.
+**Dependencies:** rclcpp, rclcpp_components, marker_msgs, tf2, tf2_ros, tf2_geometry_msgs, geometry_msgs, eigen. The demo launch file needs `marker_server` at runtime.
 
 **License:** BSD-3-Clause.
 

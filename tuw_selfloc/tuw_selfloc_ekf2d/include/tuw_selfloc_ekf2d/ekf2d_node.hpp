@@ -24,7 +24,7 @@ namespace tuw_selfloc_ekf2d
  *
  * subscribes: marker/detection (marker_msgs/MarkerDetection) detections, drive the filter (prediction + correction)
  *             marker/map  (marker_msgs/MarkerWithCovarianceArray) known (landmark) markers in map_frame,
- *                         e.g. from tuw_marker marker_server; corrections start once the first map arrived
+ *                         e.g. from marker_server; corrections start once the first map arrived
  *             initialpose (geometry_msgs/PoseWithCovarianceStamped) resets the filter (e.g. rviz "2D Pose Estimate")
  * publishes:  pose        (geometry_msgs/PoseWithCovarianceStamped) estimated pose of base_frame in map_frame with the filter covariance
  *             tf          map_frame -> odom_frame

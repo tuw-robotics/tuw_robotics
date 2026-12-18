@@ -10,7 +10,6 @@ ROS2 package collection from TU Wien robotics lab.
 - [tuw_json](./tuw_utils/tuw_json/README.md): This package allows to read and write tuw_msgs into json files
 - [tuw_rviz_shapes](./tuw_rviz/tuw_rviz_shapes): RViz2 plugins for tuw_msgs 
 - [tuw_rosbag](./tuw_utils/tuw_rosbag/README.md): Record, play and compress rosbags (lossless with zstd or png, lossy with jpeg); the bags are stored in the rosbag folder of the source package.
-- [tuw_marker](./tuw_selfloc/tuw_marker/README.md): Library for known (landmark) markers: reads a known_markers.yml file into a marker_msgs/MarkerWithCovarianceArray (used by tuw_selfloc_ekf2d).
 
 ## developer and AI notes
 See [Developer and AI Notes](./Notes.md) for code formatting and how to release the packages with bloom.

@@ -7,6 +7,38 @@
 
 The node estimates the pose of `base_link` in `map`. It publishes this pose on a topic and as the tf `map -> odom`.
 
+## Demo with a recorded bag
+
+```bash
+ros2 launch tuw_selfloc_ekf2d demo.launch.py
+ros2 launch tuw_selfloc_ekf2d demo.launch.py rate:=0.5
+```
+
+[`launch/demo.launch.py`](launch/demo.launch.py) plays the bag `config/rosbag/p1a_2026-12-11_16-12-37_jpeg90`
+(the real robot p1a, 100 s), includes `ekf_and_map.launch.py` (`ekf2D` with the parameters of `config/selfloc/ekf2d.yml`, `marker_server` with
+`config/marker_server/playground-180x300.yml`) and starts rviz with `config/rviz/default.rviz`.
+
+- Everything runs in the namespace `p1a`, with `/tf` and `/tf_static` remapped to the relative `p1a/tf` and
+  `p1a/tf_static`, as in the bag.
+- All nodes use the bag time (`use_sim_time`). The bag has no `/clock`, so the player publishes it (`--clock`).
+- The bag already holds the marker detections. They were recorded on `p1a/marker`; the player remaps them to
+  `p1a/marker/detection`. No aruco tracker is needed. The camera image
+  is jpeg compressed (`p1a/camera/image_raw/compressed`); the rviz camera display uses the `compressed`
+  transport.
+- The player starts after `delay` (2 s), so `ekf2D` and rviz don't miss `tf_static` and the first markers.
+
+| Argument | Default | Description |
+|---|---|---|
+| `namespace` | `p1a` | namespace of `ekf2D`, rviz and the bag topics (other values remap the bag topics) |
+| `bag` | the bag in `config/rosbag/` | bag to play |
+| `rate` | `1.0` | playback speed |
+| `delay` | `2.0` | [s] wait before the bag is played |
+| `params_file` | `config/selfloc/ekf2d.yml` | parameter file of `ekf2D` |
+| `markers_file` | `config/marker_server/playground-180x300.yml` | markers file published by `marker_server` on `marker/map` |
+| `rviz` | `true` | start rviz |
+| `rviz_config` | `config/rviz/default.rviz` | rviz config file |
+| `initial_x`, `initial_y`, `initial_yaw` | empty | initial pose of the filter; overrides `params_file` if set |
+
 ## Build
 
 ```bash
@@ -29,8 +61,8 @@ ros2 run tuw_selfloc_ekf2d ekf2D --ros-args \
 - The node is also a component (`tuw_selfloc_ekf2d::EKF2DNode`), so it can be loaded into a component container.
 
 **Requirements while running:**
-- The known markers as `marker_msgs/MarkerWithCovarianceArray` on `marker/map`, e.g. from `tuw_marker`'s
-  `marker_server` (`ros2 run tuw_marker marker_server --ros-args -p markers_file:=<file>`). Until the first map
+- The known markers as `marker_msgs/MarkerWithCovarianceArray` on `marker/map`, e.g. from the
+  `marker_server` package (`ros2 run marker_server marker_server --ros-args -p markers_file:=<file>`). Until the first map
   arrives, the filter only follows the odometry.
 - A marker detector publishing `marker_msgs/MarkerDetection` on `marker/detection`, e.g. `aruco_tracker` from
   `ros_aruco_opencv`. The tracker publishes on `marker`, so remap: `-r marker/detection:=marker`.
@@ -47,48 +79,16 @@ ros2 run tuw_selfloc_ekf2d ekf2D --ros-args \
 ros2 launch tuw_selfloc_ekf2d ekf_and_map.launch.py namespace:=p1a detection_topic:=marker
 ```
 
-[`launch/ekf_and_map.launch.py`](launch/ekf_and_map.launch.py) starts `ekf2D` and `tuw_marker`'s `marker_server`,
+[`launch/ekf_and_map.launch.py`](launch/ekf_and_map.launch.py) starts `ekf2D` and `marker_server`,
 which publishes `markers_file` on `marker/map`. `/tf` and `/tf_static` are remapped to the relative `tf` and `tf_static`.
 
 | Argument | Default | Description |
 |---|---|---|
 | `namespace` | empty | namespace of both nodes |
 | `use_sim_time` | `false` | use `/clock` (simulation or bag playback) |
-| `markers_file` | `config/selfloc/playground-180x300.yml` | markers file published by `marker_server` on `marker/map` |
+| `markers_file` | `config/marker_server/playground-180x300.yml` | markers file published by `marker_server` on `marker/map` |
 | `params_file` | `config/selfloc/ekf2d.yml` | parameter file of `ekf2D` |
 | `detection_topic` | `marker/detection` | detections read by `ekf2D`; `marker` for `aruco_tracker` |
-| `initial_x`, `initial_y`, `initial_yaw` | empty | initial pose of the filter; overrides `params_file` if set |
-
-## Demo with a recorded bag
-
-```bash
-ros2 launch tuw_selfloc_ekf2d demo.launch.py
-ros2 launch tuw_selfloc_ekf2d demo.launch.py rate:=0.5
-```
-
-[`launch/demo.launch.py`](launch/demo.launch.py) plays the bag `config/rosbag/p1a_2026-12-11_16-12-37_jpeg90`
-(the real robot p1a, 100 s), includes `ekf_and_map.launch.py` (`ekf2D` with the parameters of `config/selfloc/ekf2d.yml`, `tuw_marker`'s `marker_server` with
-`config/selfloc/playground-180x300.yml`) and starts rviz with `config/rviz/default.rviz`.
-
-- Everything runs in the namespace `p1a`, with `/tf` and `/tf_static` remapped to the relative `p1a/tf` and
-  `p1a/tf_static`, as in the bag.
-- All nodes use the bag time (`use_sim_time`). The bag has no `/clock`, so the player publishes it (`--clock`).
-- The bag already holds the marker detections. They were recorded on `p1a/marker`; the player remaps them to
-  `p1a/marker/detection`. No aruco tracker is needed. The camera image
-  is jpeg compressed (`p1a/camera/image_raw/compressed`); the rviz camera display uses the `compressed`
-  transport.
-- The player starts after `delay` (2 s), so `ekf2D` and rviz don't miss `tf_static` and the first markers.
-
-| Argument | Default | Description |
-|---|---|---|
-| `namespace` | `p1a` | namespace of `ekf2D`, rviz and the bag topics (other values remap the bag topics) |
-| `bag` | the bag in `config/rosbag/` | bag to play |
-| `rate` | `1.0` | playback speed |
-| `delay` | `2.0` | [s] wait before the bag is played |
-| `params_file` | `config/selfloc/ekf2d.yml` | parameter file of `ekf2D` |
-| `markers_file` | `config/selfloc/playground-180x300.yml` | markers file published by `marker_server` on `marker/map` |
-| `rviz` | `true` | start rviz |
-| `rviz_config` | `config/rviz/default.rviz` | rviz config file |
 | `initial_x`, `initial_y`, `initial_yaw` | empty | initial pose of the filter; overrides `params_file` if set |
 
 ## Interfaces
@@ -154,9 +154,9 @@ Write small numbers without exponent notation, e.g. `0.000000001`, not `1e-9`. O
 
 ## Known markers file
 
-The node reads the known markers from `marker/map`. `tuw_marker`'s `marker_server` publishes them from a markers
-file, see [tuw_marker](../tuw_marker/README.md). [config/selfloc/playground-180x300.yml](config/selfloc/playground-180x300.yml)
-holds the markers of the real 1.80 m x 3.00 m playground (same file as in `tuw_marker`) and is used by the demo launch file.
+The node reads the known markers from `marker/map`. The `marker_server` package publishes them from a markers
+file, see [tuw_marker](https://github.com/tuw-robotics/tuw_marker). [config/marker_server/playground-180x300.yml](config/marker_server/playground-180x300.yml)
+holds the markers of the real 1.80 m x 3.00 m playground (same file as in `marker_server`) and is used by the demo launch file.
 
 ```yaml
 frame_id: "map"
@@ -173,7 +173,7 @@ markers:
 If the file can't be read, a field is missing or an id appears twice, `marker_server` stops with an error.
 
 ```bash
-ros2 run tuw_marker marker_server --ros-args -p markers_file:=/path/to/markers.yml
+ros2 run marker_server marker_server --ros-args -p markers_file:=/path/to/markers.yml
 ```
 
 ## More information

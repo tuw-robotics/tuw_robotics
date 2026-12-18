@@ -1,7 +1,7 @@
 """Demo of the EKF self-localization on a recorded bag of the real robot p1a.
 
 Plays config/rosbag/p1a_2026-12-11_16-12-37_jpeg90, includes ekf_and_map.launch.py (ekf2D with
-config/selfloc/ekf2d.yml and the marker map server with config/selfloc/playground-180x300.yml) and starts rviz
+config/selfloc/ekf2d.yml and the marker map server with config/marker_server/playground-180x300.yml) and starts rviz
 (config/rviz/default.rviz), all in the namespace p1a and on the bag time (use_sim_time).
 
   ros2 launch tuw_selfloc_ekf2d demo.launch.py
@@ -46,7 +46,7 @@ delay_arg = DeclareLaunchArgument(
     'delay', default_value='2.0',
     description='[s] wait before the bag is played, so ekf2D and rviz are up')
 markers_file_arg = DeclareLaunchArgument(
-    'markers_file', default_value=os.path.join(SHARE, 'config', 'selfloc', 'playground-180x300.yml'),
+    'markers_file', default_value=os.path.join(SHARE, 'config', 'marker_server', 'playground-180x300.yml'),
     description='markers file published by marker_server on marker/map')
 params_file_arg = DeclareLaunchArgument(
     'params_file', default_value=os.path.join(SHARE, 'config', 'selfloc', 'ekf2d.yml'),

@@ -25,7 +25,7 @@
   <exec_depend>rosbag2_storage_mcap</exec_depend>
   <exec_depend>rviz2</exec_depend>
   <exec_depend>marker_rviz_plugin</exec_depend>
-  <exec_depend>tuw_marker</exec_depend>
+  <exec_depend>marker_server</exec_depend>
   <exec_depend>compressed_image_transport</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>

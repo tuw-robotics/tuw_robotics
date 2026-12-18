@@ -1,4 +1,4 @@
-"""EKF self-localization with its marker map: starts ekf2D and the marker map server (tuw_marker marker_server).
+"""EKF self-localization with its marker map: starts ekf2D and the marker map server (package marker_server).
 
 marker_server publishes the known markers of markers_file on <namespace>/marker/map, ekf2D reads them there
 and the detections on <namespace>/marker/detection (see detection_topic).
@@ -34,7 +34,7 @@ use_sim_time_arg = DeclareLaunchArgument(
     'use_sim_time', default_value='false', choices=['true', 'false'],
     description='use the /clock topic (simulation or bag playback)')
 markers_file_arg = DeclareLaunchArgument(
-    'markers_file', default_value=os.path.join(SHARE, 'config', 'selfloc', 'playground-180x300.yml'),
+    'markers_file', default_value=os.path.join(SHARE, 'config', 'marker_server', 'playground-180x300.yml'),
     description='markers file published by marker_server on marker/map')
 params_file_arg = DeclareLaunchArgument(
     'params_file', default_value=os.path.join(SHARE, 'config', 'selfloc', 'ekf2d.yml'),
@@ -69,7 +69,7 @@ def launch_setup(context):
 
     # known markers on <namespace>/marker/map, read by ekf2D
     marker_server = Node(
-        package='tuw_marker',
+        package='marker_server',
         executable='marker_server',
         name='marker_server',
         namespace=namespace,
