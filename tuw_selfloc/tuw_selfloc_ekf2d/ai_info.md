@@ -17,11 +17,11 @@ Written 2026-12-02, together with Claude.
 ## Data flow
 
 ```
-camera/image_raw ──> aruco_tracker (ws00/src/ros_aruco_opencv) ──> marker (marker_msgs/MarkerDetection)
+camera/image_raw ──> aruco_tracker (ws00/src/ros_aruco_opencv) ──> marker (remapped to marker/detection)
                                                                         │
 tf odom -> base_link (diff_drive_controller) ──────────────────────────┤
 tf base_link -> sensor frame (robot_state_publisher) ──────────────────┤
-config/selfloc/known_markers.yml ──> MarkersHdl ───────────────────────┤
+playground-180x300.yml ──> tuw_marker marker_server ──> marker/map ─────────┤
                                                                         v
                                                     ekf2D ──> pose (PoseWithCovarianceStamped, map)
                                                           ──> tf map -> odom
@@ -56,10 +56,11 @@ The config is `ws01/src/imr-robots/imr_bringup/config/aruco_tracker/4x4_50.yml`.
 |---|---|
 | `include/tuw_selfloc_ekf2d/ekf2d.hpp`, `src/ekf2d.cpp` | `EKF2D`: the filter maths, no ROS (Eigen only) |
 | `include/tuw_selfloc_ekf2d/ekf2d_node.hpp`, `src/ekf2d_node.cpp` | `EKF2DNode` (component, executable `ekf2D`): parameters, tf, topics |
-| `include/tuw_selfloc_ekf2d/markers_hdl.hpp`, `src/markers_hdl.cpp` | `MarkersHdl`: reads `known_markers.yml` into a `marker_msgs/MarkerWithCovarianceArray` |
-| `config/selfloc/known_markers.yml` | the 4 landmark markers of the `gz_pb_playground` setup |
+| `../tuw_marker` (package `tuw_marker`, separate) | `marker_server` publishes a markers file on `marker/map`; `ekf2D` subscribes to it, no link dependency |
+| `config/selfloc/playground-180x300.yml` | the 8 landmark markers of the real playground (same as `tuw_marker/config/marker_map/`), used by the demo |
+| `config/selfloc/ekf2d.yml` | all `ekf2D` parameters with their defaults, used by the demo |
 
-**Dependencies:** rclcpp, rclcpp_components, ament_index_cpp, marker_msgs, tf2, tf2_ros, tf2_geometry_msgs, geometry_msgs, eigen, yaml_cpp_vendor.
+**Dependencies:** rclcpp, rclcpp_components, marker_msgs, tf2, tf2_ros, tf2_geometry_msgs, geometry_msgs, eigen. The demo launch file needs `tuw_marker` at runtime.
 
 **License:** BSD-3-Clause.
 
@@ -67,16 +68,13 @@ The config is `ws01/src/imr-robots/imr_bringup/config/aruco_tracker/4x4_50.yml`.
 
 These must stay consistent with each other.
 
-### Known markers (`known_markers.yml`, `MarkersHdl`)
+### Known markers (`playground-180x300.yml`, `MarkersHdl`)
 
-- **Source:** the poses come from the spawn commands of `m00`–`m03` in `ws01/src/imr-robots/tmux/gz_pb_playground.yml`. The marker id is the number in the texture file name, `4x4_50-<id>.png`.
+- **Source:** the poses come from the spawn commands of `m00`–`m07` in `ws01/src/imr-robots/tmux/gz_pb_playground.yml`. The marker id is the number in the texture file name, `4x4_50-<id>.png`.
 - **Frame:** `frame_id: "map"`. The coordinates are Gazebo world coordinates, and in the simulation `map` coincides with `world`.
 - **Yaw:** `yaw` is the direction the printed side of the marker faces. In the `visual_marker` model the image is on the plate's +z face. Spawn `pitch:=1.57` turns that face to +x, and spawn `yaw` then rotates it. So the face normal is `(cos(yaw), sin(yaw))`, and all markers face into the field.
 - **Orientation in the message:** `MarkersHdl` stores each marker as a rotation about z by `yaw` only. The x-axis of the stored pose is the face normal.
-- **Covariance:** the 6×6 covariance diagonal is filled from the optional file keys:
-  - `sigma_position` (x, y, z), currently 0.0
-  - `sigma_yaw` (rotation about z), currently 0.05
-- **Why `sigma_yaw` is 0.05:** `spawn.launch.py` adds Gaussian noise to the spawn yaw with its default `sigma_angle:=0.05`. The marker spawn commands don't override it, so each marker's real yaw differs randomly from the file. The positions have no noise, because the default `sigma_position` is 0.0.
+- **Covariance:** from the `covariance` key of the markers file (default for all markers, a marker can override it; 6 diagonal or 36 row-major values, zero if missing). `playground-180x300.yml` sets 0.01 m for x, y and 0.05 rad for yaw by default; marker 1 overrides it as an example. The simulation file `imr_bringup/config/selfloc/known_markers.yml` sets only the yaw (0.05 rad, the spawn noise `sigma_angle:=0.05` of `spawn.launch.py`). The filter uses the x, y, yaw rows and columns (indices 0, 1, 5) as the 3x3 landmark covariance.
 - **Load errors:** an unreadable file, missing fields or a duplicate id throw `std::runtime_error`. The node then stops with a fatal log message.
 
 ### Detected markers (from aruco_tracker)
@@ -182,7 +180,6 @@ This was added after the tests showed the filter could get stuck (see "Blind tes
 
 | parameter | default | changeable while running | meaning |
 |---|---|---|---|
-| `known_markers` | installed `config/selfloc/known_markers.yml` | no | landmark file |
 | `map_frame` / `odom_frame` / `base_frame` | `map` / `odom` / `base_link` | no | frames |
 | `tf_rate` | 20.0 | no | Hz of the `map -> odom` tf (0 = no tf) |
 | `transform_tolerance` | 0.1 | no | future-dating of the tf [s] |

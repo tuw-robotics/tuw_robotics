@@ -1,6 +1,7 @@
 #ifndef TUW_SELFLOC_EKF2D__EKF2D_NODE_HPP_
 #define TUW_SELFLOC_EKF2D__EKF2D_NODE_HPP_
 
+#include <map>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -8,20 +9,22 @@
 
 #include "geometry_msgs/msg/pose_with_covariance_stamped.hpp"
 #include "marker_msgs/msg/marker_detection.hpp"
+#include "marker_msgs/msg/marker_with_covariance_array.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tf2/LinearMath/Transform.hpp"
 #include "tf2_ros/buffer.hpp"
 #include "tf2_ros/transform_broadcaster.hpp"
 #include "tf2_ros/transform_listener.hpp"
 #include "tuw_selfloc_ekf2d/ekf2d.hpp"
-#include "tuw_selfloc_ekf2d/markers_hdl.hpp"
 
 namespace tuw_selfloc_ekf2d
 {
 /**
  * Self-localization with an EKF in 2D using known markers.
  *
- * subscribes: marker      (marker_msgs/MarkerDetection) detections, drive the filter (prediction + correction)
+ * subscribes: marker/detection (marker_msgs/MarkerDetection) detections, drive the filter (prediction + correction)
+ *             marker/map  (marker_msgs/MarkerWithCovarianceArray) known (landmark) markers in map_frame,
+ *                         e.g. from tuw_marker marker_server; corrections start once the first map arrived
  *             initialpose (geometry_msgs/PoseWithCovarianceStamped) resets the filter (e.g. rviz "2D Pose Estimate")
  * publishes:  pose        (geometry_msgs/PoseWithCovarianceStamped) estimated pose of base_frame in map_frame with the filter covariance
  *             tf          map_frame -> odom_frame
@@ -42,6 +45,8 @@ private:
 
   // Callback for marker detections: prediction with odometry, correction with known markers
   void callback_marker(const marker_msgs::msg::MarkerDetection::SharedPtr msg);
+  // Callback for the known markers (marker map)
+  void callback_marker_map(const marker_msgs::msg::MarkerWithCovarianceArray::SharedPtr msg);
   // Callback to (re)initialize the filter
   void callback_initialpose(const geometry_msgs::msg::PoseWithCovarianceStamped::SharedPtr msg);
   // Timer to publish the map -> odom tf
@@ -54,6 +59,7 @@ private:
 
   // ROS interfaces
   rclcpp::Subscription<marker_msgs::msg::MarkerDetection>::SharedPtr sub_marker_;
+  rclcpp::Subscription<marker_msgs::msg::MarkerWithCovarianceArray>::SharedPtr sub_marker_map_;
   rclcpp::Subscription<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr sub_initialpose_;
   rclcpp::Publisher<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr pub_pose_;
   rclcpp::TimerBase::SharedPtr timer_tf_;
@@ -65,7 +71,6 @@ private:
   std::shared_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
 
   // Parameters (startup only)
-  std::string known_markers_;  // path to the yaml file with the known marker poses
   std::string map_frame_;
   std::string odom_frame_;
   std::string base_frame_;
@@ -78,11 +83,10 @@ private:
   EKF2D::MeasurementNoise measurement_noise_;
   int recovery_frames_ = 0;
 
-  // known (landmark) markers, loaded from known_markers_
-  MarkersHdl markers_hdl_;
-
-  // filter state, guarded by mutex_
+  // filter state and known markers, guarded by mutex_
   std::mutex mutex_;
+  std::map<int, EKF2D::Landmark> landmarks_;  // known markers by id, from marker/map
+  std::string landmarks_frame_;               // frame_id of the last marker map
   std::shared_ptr<EKF2D> ekf_;  // created in the constructor
   bool odom_initialized_ = false;     // true once a first odometry pose was received
   tf2::Transform odom_to_base_last_;  // odometry pose at the last filter step
