@@ -1,6 +1,5 @@
 /*
- * Copyright (c) 2008, Willow Garage, Inc.
- * Copyright (c) 2018, Bosch Software Innovations GmbH.
+ * Copyright (c) 2012, Willow Garage, Inc.
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -28,53 +27,59 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef STD_POSE_POSE_DISPLAY_SELECTION_HANDLER_HPP_
-#define STD_POSE_POSE_DISPLAY_SELECTION_HANDLER_HPP_
+#ifndef MARKER_RVIZ_PLUGIN__MARKER_WITH_COVARIANCE_ARRAY__MARKER_WITH_COVARIANCE_ARRAY_VISUAL_H_
+#define MARKER_RVIZ_PLUGIN__MARKER_WITH_COVARIANCE_ARRAY__MARKER_WITH_COVARIANCE_ARRAY_VISUAL_H_
 
 #include <memory>
+#include <vector>
 
-#include "geometry_msgs/msg/pose_stamped.hpp"
-#include "rviz_common/interaction/selection_handler.hpp"
-#include "std_pose/pose_display.hpp"
-#include "tuw_rviz_shapes/visibility_control.hpp"
+#include "marker_msgs/msg/marker_with_covariance_array.hpp"
+#include "ogre_visuals/marker_with_covariance.h"
 
-namespace rviz_common
-{
-namespace properties
-{
-class StringProperty;
-class VectorProperty;
-class QuaternionProperty;
-}  // namespace properties
-}  // namespace rviz_common
-
-namespace std_pose
-{
-namespace displays
+namespace tuw_rviz_marker
 {
 
-class TUW_RVIZ_SHAPES_PUBLIC PoseDisplaySelectionHandler : public rviz_common::interaction::SelectionHandler
+class MarkerWithCovarianceArrayVisual
 {
 public:
-  void createProperties(const rviz_common::interaction::Picked & obj, rviz_common::properties::Property * parent_property) override;
+  MarkerWithCovarianceArrayVisual(Ogre::SceneManager * scene_manager, Ogre::SceneNode * parent_node);
 
-  rviz_common::interaction::V_AABB getAABBs(const rviz_common::interaction::Picked & obj) override;
+  virtual ~MarkerWithCovarianceArrayVisual();
 
-  void setMessage(geometry_msgs::msg::PoseStamped::ConstSharedPtr message);
+  // Configure the visual to show the data in the message.
+  void setMessage(const marker_msgs::msg::MarkerWithCovarianceArray & msg);
+
+  // Remove all markers.
+  void clear();
+
+  // Set the pose of the coordinate frame the message refers to.
+  void setFramePosition(const Ogre::Vector3 & position);
+
+  void setFrameOrientation(const Ogre::Quaternion & orientation);
+
+  void setShowAxes(bool showAxes);
+
+  void setShowMarker(bool showMarker);
+
+  void setShowLabel(bool showLabel);
+
+  void setScale(float scale);
+
+  void setColorLabel(const Ogre::ColourValue & color);
 
 private:
-  PoseDisplaySelectionHandler(PoseDisplay * display, rviz_common::DisplayContext * context);
+  std::vector<std::unique_ptr<MarkerWithCovariance>> markers_;
 
-  PoseDisplay * display_;
-  rviz_common::properties::StringProperty * frame_property_;
-  rviz_common::properties::VectorProperty * position_property_;
-  rviz_common::properties::QuaternionProperty * orientation_property_;
+  Ogre::SceneNode * frame_node_;
+  Ogre::SceneManager * scene_manager_;
 
-  template<typename T, typename ... Args>
-  friend typename std::shared_ptr<T> rviz_common::interaction::createSelectionHandler(Args... arguments);
+  bool show_axes_;
+  bool show_marker_;
+  bool show_label_;
+  Ogre::ColourValue color_label_;
+  float scale_;
 };
 
-}  // namespace displays
-}  // namespace std_pose
+}  // namespace tuw_rviz_marker
 
-#endif  // STD_POSE_POSE_DISPLAY_SELECTION_HANDLER_HPP_
+#endif  // MARKER_RVIZ_PLUGIN__MARKER_WITH_COVARIANCE_ARRAY__MARKER_WITH_COVARIANCE_ARRAY_VISUAL_H_

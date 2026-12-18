@@ -26,7 +26,6 @@ set(CMAKE_AUTOMOC ON)
 set(tuw_rviz_headers_to_moc
 include/tuw_shape_array/shape_array_display.hpp
 include/tuw_graph/graph_display.hpp
-include/std_pose/pose_display.hpp
 )
 
 foreach(header "${tuw_rviz_headers_to_moc}")
@@ -40,8 +39,6 @@ src/tuw_shape_array/shape_array_display.cpp
 src/tuw_shape_array/shape_array_display_selection_handler.cpp
 src/tuw_graph/graph_display.cpp
 src/tuw_graph/graph_display_selection_handler.cpp
-src/std_pose/pose_display.cpp
-src/std_pose/pose_display_selection_handler.cpp
 )
 
 add_library(${PROJECT_NAME} SHARED

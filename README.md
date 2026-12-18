@@ -7,7 +7,8 @@ ROS2 package collection from TU Wien robotics lab.
 - [tuw_checkerboard](./tuw_vision/tuw_checkerboard/README.md): Detects a checkerboard with OpenCV and publishes its pose relative to the camera as tf, marker_msgs and geometry_msgs/PoseStamped.
 - [tuw_gamepad](./tuw_teleop/tuw_gamepad/README.md): This package is a simple gamepad/joy node. it works perfectly with an F710 Wireless Gamepad built by Logitech.
 - [tuw_json](./tuw_json/README.md): This package allows to read and write tuw_msgs into json files
-- [tuw_rviz_shapes](./tuw_rviz_shapes/README.md): RViz2 plugins for tuw_msgs 
+- [tuw_rviz_shapes](./tuw_rviz/tuw_rviz_shapes): RViz2 plugins for tuw_msgs 
+- [tuw_rviz_marker](./tuw_rviz/tuw_rviz_marker/README.md): RViz2 plugins to visualize marker_msgs (MarkerDetection, MarkerWithCovariance, MarkerWithCovarianceArray).
 - [tuw_rosbag](./tuw_rosbag/README.md): Record, play and compress rosbags (lossless with zstd or png, lossy with jpeg); the bags are stored in the rosbag folder of the source package.
 - [tuw_marker](./tuw_selfloc/tuw_marker/README.md): Library for known (landmark) markers: reads a known_markers.yml file into a marker_msgs/MarkerWithCovarianceArray (used by tuw_selfloc_ekf2d).
 

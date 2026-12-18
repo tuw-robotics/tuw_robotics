@@ -3,15 +3,6 @@
     <!-- Displays plugins -->
   
   <class
-    name="std_pose/Pose"
-    type="std_pose::displays::PoseDisplay"
-    base_class_type="rviz_common::Display">
-    <description>
-      Displays a geometry_msgs::PoseStamped message.  &lt;a href="http://www.ros.org/wiki/rviz/DisplayTypes/Pose"&gt;More Information&lt;/a&gt;.
-    </description>
-    <message_type>geometry_msgs/msg/PoseStamped</message_type>
-  </class>
-  <class
     name="tuw_shape_array/ShapeArray"
     type="tuw_shape_array::displays::ShapeArrayDisplay"
     base_class_type="rviz_common::Display">
