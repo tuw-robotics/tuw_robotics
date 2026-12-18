@@ -10,7 +10,7 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(geometry_msgs REQUIRED)
-find_package(OpenCV REQUIRED COMPONENTS core highgui)
+find_package(OpenCV REQUIRED COMPONENTS core imgproc highgui)
 
 # node as component, ros2 run uses the generated executable teleop
 add_library(tuw_mouse_node SHARED src/mouse_teleop_node.cpp)
