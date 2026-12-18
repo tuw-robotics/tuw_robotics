@@ -14,6 +14,11 @@ ros2 launch tuw_selfloc_ekf2d demo.launch.py
 ros2 launch tuw_selfloc_ekf2d demo.launch.py rate:=0.5
 ```
 
+![ekf2D demo in rviz](res/sreenshot_ekf2d_playground.png)
+
+The demo in rviz: the known markers `#0` to `#7` of the playground, the robot at its estimated pose
+(`Robot on Map (Selfloc)`), the marker detections and the camera image of the bag.
+
 [`launch/demo.launch.py`](launch/demo.launch.py) plays the bag `config/rosbag/p1a_2026-12-11_16-12-37_jpeg90`
 (the real robot p1a, 100 s), includes `ekf_and_map.launch.py` (`ekf2D` with the parameters of `config/selfloc/ekf2d.yml`, `marker_server` with
 `config/marker_server/playground-180x300.yml`) and starts rviz with `config/rviz/default.rviz`.
