@@ -4,10 +4,10 @@
 
 It exists only so that all packages of the [tuw_robotics](https://github.com/tuw-robotics/tuw_robotics) repository can be installed with a single package. It depends (`exec_depend`) on:
 
-* [tuw](../tuw)
+* [tuw](../tuw_utils/tuw)
 * [tuw_camera](../tuw_vision/tuw_camera)
 * [tuw_gamepad](../tuw_teleop/tuw_gamepad)
-* [tuw_json](../tuw_json)
+* [tuw_json](../tuw_utils/tuw_json)
 * [tuw_rviz_marker](../tuw_rviz/tuw_rviz_marker)
 * [tuw_rviz_shapes](../tuw_rviz/tuw_rviz_shapes)
 
