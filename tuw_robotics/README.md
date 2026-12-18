@@ -8,7 +8,7 @@ It exists only so that all packages of the [tuw_robotics](https://github.com/tuw
 * [tuw_camera](../tuw_camera)
 * [tuw_gamepad](../tuw_teleop/tuw_gamepad)
 * [tuw_json](../tuw_json)
-* [tuw_rviz](../tuw_rviz)
+* [tuw_rviz_shapes](../tuw_rviz_shapes)
 
 ## Installation
 

@@ -35,7 +35,7 @@
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "rviz_common/interaction/forwards.hpp"
 #include "rviz_common/message_filter_display.hpp"
-#include "tuw_rviz/visibility_control.hpp"
+#include "tuw_rviz_shapes/visibility_control.hpp"
 
 namespace rviz_rendering
 {
@@ -64,7 +64,7 @@ class PoseDisplaySelectionHandler;
 typedef std::shared_ptr<PoseDisplaySelectionHandler> PoseDisplaySelectionHandlerPtr;
 
 /** @brief Accumulates and displays the pose from a geometry_msgs::PoseStamped message. */
-class TUW_RVIZ_PUBLIC PoseDisplay : public rviz_common::MessageFilterDisplay<geometry_msgs::msg::PoseStamped>
+class TUW_RVIZ_SHAPES_PUBLIC PoseDisplay : public rviz_common::MessageFilterDisplay<geometry_msgs::msg::PoseStamped>
 {
   Q_OBJECT
 

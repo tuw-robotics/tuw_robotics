@@ -351,7 +351,7 @@ requested pixel format, before throwing at startup.
 > actually supports before setting `streams.<role>.format`/`width`/`height`,
 > check the node's [startup log](#startup-log), or use
 > `rpicam-hello --list-cameras` (see
-> [`docs/raspberry_pi.md`](../../../../docs/raspberry_pi.md)) or
+> [`docs/raspberry_pi.md`](../../../../../docs/raspberry_pi.md)) or
 > `v4l2-ctl --list-formats-ext -d <device>`. `v4l2-ctl` also shows the frame
 > rate per resolution (e.g. the Dell webcam: YUYV 1920x1080 only at 5 fps,
 > MJPEG 1920x1080 at 30 fps).
@@ -475,7 +475,7 @@ subscriber. 640x480 was unaffected. `FASTDDS_BUILTIN_TRANSPORTS=LARGE_DATA`
 did not help.
 
 The fix is the Fast DDS profile
-[`fastdds_large_shm.xml`](../../../../fastdds_large_shm.xml) in the project
+[`fastdds_large_shm.xml`](../../../../../fastdds_large_shm.xml) in the project
 root (32 MB shared-memory segment, 4 MB UDP buffers). `env.sh` writes it
 into a newly generated `.env.local`:
 

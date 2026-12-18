@@ -27,38 +27,38 @@ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 */
 
-#ifndef TUW_RVIZ__VISIBILITY_CONTROL_HPP_
-#define TUW_RVIZ__VISIBILITY_CONTROL_HPP_
+#ifndef TUW_RVIZ_SHAPES__VISIBILITY_CONTROL_HPP_
+#define TUW_RVIZ_SHAPES__VISIBILITY_CONTROL_HPP_
 
 // This logic was borrowed (then namespaced) from the examples on the gcc wiki:
 //     https://gcc.gnu.org/wiki/Visibility
 
 #if defined _WIN32 || defined __CYGWIN__
 #ifdef __GNUC__
-#define TUW_RVIZ_EXPORT __attribute__((dllexport))
-#define TUW_RVIZ_IMPORT __attribute__((dllimport))
+#define TUW_RVIZ_SHAPES_EXPORT __attribute__((dllexport))
+#define TUW_RVIZ_SHAPES_IMPORT __attribute__((dllimport))
 #else
-#define TUW_RVIZ_EXPORT __declspec(dllexport)
-#define TUW_RVIZ_IMPORT __declspec(dllimport)
+#define TUW_RVIZ_SHAPES_EXPORT __declspec(dllexport)
+#define TUW_RVIZ_SHAPES_IMPORT __declspec(dllimport)
 #endif
-#ifdef TUW_RVIZ_BUILDING_LIBRARY
-#define TUW_RVIZ_PUBLIC TUW_RVIZ_EXPORT
+#ifdef TUW_RVIZ_SHAPES_BUILDING_LIBRARY
+#define TUW_RVIZ_SHAPES_PUBLIC TUW_RVIZ_SHAPES_EXPORT
 #else
-#define TUW_RVIZ_PUBLIC TUW_RVIZ_IMPORT
+#define TUW_RVIZ_SHAPES_PUBLIC TUW_RVIZ_SHAPES_IMPORT
 #endif
-#define TUW_RVIZ_PUBLIC_TYPE TUW_RVIZ_PUBLIC
-#define TUW_RVIZ_LOCAL
+#define TUW_RVIZ_SHAPES_PUBLIC_TYPE TUW_RVIZ_SHAPES_PUBLIC
+#define TUW_RVIZ_SHAPES_LOCAL
 #else
-#define TUW_RVIZ_EXPORT __attribute__((visibility("default")))
-#define TUW_RVIZ_IMPORT
+#define TUW_RVIZ_SHAPES_EXPORT __attribute__((visibility("default")))
+#define TUW_RVIZ_SHAPES_IMPORT
 #if __GNUC__ >= 4
-#define TUW_RVIZ_PUBLIC __attribute__((visibility("default")))
-#define TUW_RVIZ_LOCAL __attribute__((visibility("hidden")))
+#define TUW_RVIZ_SHAPES_PUBLIC __attribute__((visibility("default")))
+#define TUW_RVIZ_SHAPES_LOCAL __attribute__((visibility("hidden")))
 #else
-#define TUW_RVIZ_PUBLIC
-#define TUW_RVIZ_LOCAL
+#define TUW_RVIZ_SHAPES_PUBLIC
+#define TUW_RVIZ_SHAPES_LOCAL
 #endif
-#define TUW_RVIZ_PUBLIC_TYPE
+#define TUW_RVIZ_SHAPES_PUBLIC_TYPE
 #endif
 
-#endif  // TUW_RVIZ__VISIBILITY_CONTROL_HPP_
+#endif  // TUW_RVIZ_SHAPES__VISIBILITY_CONTROL_HPP_

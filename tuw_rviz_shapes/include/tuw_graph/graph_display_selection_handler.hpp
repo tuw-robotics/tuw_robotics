@@ -35,7 +35,7 @@ POSSIBILITY OF SUCH DAMAGE.
 #include "rviz_common/interaction/selection_handler.hpp"
 #include "tuw_graph/graph_display.hpp"
 #include "tuw_graph_msgs/msg/graph.hpp"
-#include "tuw_rviz/visibility_control.hpp"
+#include "tuw_rviz_shapes/visibility_control.hpp"
 
 namespace rviz_common
 {
@@ -52,7 +52,7 @@ namespace tuw_graph
 namespace displays
 {
 
-class TUW_RVIZ_PUBLIC GraphDisplaySelectionHandler : public rviz_common::interaction::SelectionHandler
+class TUW_RVIZ_SHAPES_PUBLIC GraphDisplaySelectionHandler : public rviz_common::interaction::SelectionHandler
 {
 public:
   void createProperties(const rviz_common::interaction::Picked & obj, rviz_common::properties::Property * parent_property) override;

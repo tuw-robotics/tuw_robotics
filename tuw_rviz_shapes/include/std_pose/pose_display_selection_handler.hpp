@@ -36,7 +36,7 @@
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "rviz_common/interaction/selection_handler.hpp"
 #include "std_pose/pose_display.hpp"
-#include "tuw_rviz/visibility_control.hpp"
+#include "tuw_rviz_shapes/visibility_control.hpp"
 
 namespace rviz_common
 {
@@ -53,7 +53,7 @@ namespace std_pose
 namespace displays
 {
 
-class TUW_RVIZ_PUBLIC PoseDisplaySelectionHandler : public rviz_common::interaction::SelectionHandler
+class TUW_RVIZ_SHAPES_PUBLIC PoseDisplaySelectionHandler : public rviz_common::interaction::SelectionHandler
 {
 public:
   void createProperties(const rviz_common::interaction::Picked & obj, rviz_common::properties::Property * parent_property) override;

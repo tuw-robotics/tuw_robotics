@@ -34,7 +34,7 @@ POSSIBILITY OF SUCH DAMAGE.
 
 #include "rviz_common/interaction/selection_handler.hpp"
 #include "tuw_object_msgs/msg/shape_array.hpp"
-#include "tuw_rviz/visibility_control.hpp"
+#include "tuw_rviz_shapes/visibility_control.hpp"
 #include "tuw_shape_array/shape_array_display.hpp"
 
 namespace rviz_common
@@ -52,7 +52,7 @@ namespace tuw_shape_array
 namespace displays
 {
 
-class TUW_RVIZ_PUBLIC ShapeArrayDisplaySelectionHandler : public rviz_common::interaction::SelectionHandler
+class TUW_RVIZ_SHAPES_PUBLIC ShapeArrayDisplaySelectionHandler : public rviz_common::interaction::SelectionHandler
 {
 public:
   void createProperties(const rviz_common::interaction::Picked & obj, rviz_common::properties::Property * parent_property) override;

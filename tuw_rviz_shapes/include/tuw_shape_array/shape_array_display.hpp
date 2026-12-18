@@ -35,7 +35,7 @@ POSSIBILITY OF SUCH DAMAGE.
 #include "rviz_common/interaction/forwards.hpp"
 #include "rviz_common/message_filter_display.hpp"
 #include "tuw_object_msgs/shape_array.hpp"
-#include "tuw_rviz/visibility_control.hpp"
+#include "tuw_rviz_shapes/visibility_control.hpp"
 
 namespace rviz_rendering
 {
@@ -63,7 +63,7 @@ class ShapeArrayDisplaySelectionHandler;
 typedef std::shared_ptr<ShapeArrayDisplaySelectionHandler> ShapeArrayDisplaySelectionHandlerPtr;
 
 /** @brief Accumulates and displays the pose from a tuw_object_msgs::ShapeArray message. */
-class TUW_RVIZ_PUBLIC ShapeArrayDisplay : public rviz_common::MessageFilterDisplay<tuw_object_msgs::msg::ShapeArray>
+class TUW_RVIZ_SHAPES_PUBLIC ShapeArrayDisplay : public rviz_common::MessageFilterDisplay<tuw_object_msgs::msg::ShapeArray>
 {
   Q_OBJECT
 

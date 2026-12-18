@@ -37,7 +37,7 @@ POSSIBILITY OF SUCH DAMAGE.
 #include "rviz_common/message_filter_display.hpp"
 #include "tuw_graph_msgs/msg/graph.hpp"
 #include "tuw_graph_msgs/msg/state.hpp"
-#include "tuw_rviz/visibility_control.hpp"
+#include "tuw_rviz_shapes/visibility_control.hpp"
 
 namespace rviz_rendering
 {
@@ -69,7 +69,7 @@ class GraphDisplaySelectionHandler;
 typedef std::shared_ptr<GraphDisplaySelectionHandler> GraphDisplaySelectionHandlerPtr;
 
 /** @brief Accumulates and displays the pose from a tuw_graph_msgs::Graph message. */
-class TUW_RVIZ_PUBLIC GraphDisplay : public rviz_common::MessageFilterDisplay<tuw_graph_msgs::msg::Graph>
+class TUW_RVIZ_SHAPES_PUBLIC GraphDisplay : public rviz_common::MessageFilterDisplay<tuw_graph_msgs::msg::Graph>
 {
   Q_OBJECT
 

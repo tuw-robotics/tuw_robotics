@@ -14,7 +14,7 @@
   <exec_depend>tuw_checkerboard</exec_depend>
   <exec_depend>tuw_gamepad</exec_depend>
   <exec_depend>tuw_json</exec_depend>
-  <exec_depend>tuw_rviz</exec_depend>
+  <exec_depend>tuw_rviz_shapes</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>
