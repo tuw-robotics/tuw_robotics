@@ -1,6 +1,6 @@
 # tuw_rosbag
 
-Record, play and compress rosbags.
+Play, record and compress rosbags.
 
 The bags are stored in [`rosbag/`](rosbag) of this **source** folder, one folder per bag (MCAP file plus
 `metadata.yaml`). This only works if the workspace is built with `colcon build --symlink-install`; otherwise
@@ -8,10 +8,35 @@ the bags end up in the install space. Bags are not committed: `.gitignore` keeps
 
 | Tool | Command |
 |---|---|
-| [Record](#record) | `ros2 launch tuw_rosbag record.launch.py` |
 | [Play](#play) | `ros2 launch tuw_rosbag play.launch.py` |
+| [Record](#record) | `ros2 launch tuw_rosbag record.launch.py` |
 | [Compress](#compress) | `ros2 run tuw_rosbag compress_bag.py <bag>` |
 | Inspect | `ros2 bag info rosbag/<bag>` |
+
+## Play
+
+```bash
+ros2 launch tuw_rosbag play.launch.py                         # newest bag in rosbag/
+ros2 launch tuw_rosbag play.launch.py bag:=p1a_2026-12-11_16-12-37
+ros2 launch tuw_rosbag play.launch.py rate:=0.5 loop:=true
+```
+
+| Argument | Default | Description |
+|---|---|---|
+| `bag` | newest bag in `bag_dir` | bag name in `bag_dir` or an absolute path |
+| `rate` | `1.0` | playback speed |
+| `loop` | `false` | play the bag in a loop |
+| `clock` | `auto` | publish `/clock` from the bag time. `auto`: only if the bag has no `/clock` of its own (real robot bags); `true` / `false` force it on / off |
+| `bag_dir` | `rosbag/` of this package | folder with the bags |
+
+Start all other nodes with `use_sim_time:=true`, so they follow the bag time. Bags from the simulation contain
+`/clock`. Bags from the real robot don't, so the player publishes it (`clock:=auto`).
+
+With `loop:=true` the time jumps back to the start of the bag at every loop. Nodes on sim time notice this
+(tf2 clears its buffer, filters see a negative time step), so restart them or reset them after each loop.
+
+In the imr project, the tmux session `ws01/src/imr-robots/tmux/playback.yml` starts the player together with map
+server, rviz and `tuw_selfloc_ekf2d`, all on sim time.
 
 ## Record
 
@@ -46,31 +71,6 @@ there is no `/clock` and no `ground_truth/pose`.
 `camera/image_raw` is uncompressed, about 1.3 MB per frame at 1536x864 `mono8`. At the camera's 30 Hz a bag
 grows by about 2.2 GB per minute (`p1a_2026-12-11_16-12-37`: 3.7 GB in 100 s). [Compress](#compress) the bag
 afterwards.
-
-## Play
-
-```bash
-ros2 launch tuw_rosbag play.launch.py                         # newest bag in rosbag/
-ros2 launch tuw_rosbag play.launch.py bag:=p1a_2026-12-11_16-12-37
-ros2 launch tuw_rosbag play.launch.py rate:=0.5 loop:=true
-```
-
-| Argument | Default | Description |
-|---|---|---|
-| `bag` | newest bag in `bag_dir` | bag name in `bag_dir` or an absolute path |
-| `rate` | `1.0` | playback speed |
-| `loop` | `false` | play the bag in a loop |
-| `clock` | `auto` | publish `/clock` from the bag time. `auto`: only if the bag has no `/clock` of its own (real robot bags); `true` / `false` force it on / off |
-| `bag_dir` | `rosbag/` of this package | folder with the bags |
-
-Start all other nodes with `use_sim_time:=true`, so they follow the bag time. Bags from the simulation contain
-`/clock`. Bags from the real robot don't, so the player publishes it (`clock:=auto`).
-
-With `loop:=true` the time jumps back to the start of the bag at every loop. Nodes on sim time notice this
-(tf2 clears its buffer, filters see a negative time step), so restart them or reset them after each loop.
-
-In the imr project, the tmux session `ws01/src/imr-robots/tmux/playback.yml` starts the player together with map
-server, rviz and `tuw_selfloc_ekf2d`, all on sim time.
 
 ## Compress
 
