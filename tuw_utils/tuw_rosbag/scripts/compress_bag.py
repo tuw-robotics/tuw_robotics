@@ -15,7 +15,7 @@ rosbag/ folder of tuw_rosbag.
 --images keep (default) leaves every message unchanged, the bag is lossless.
 --images jpeg / png replace every sensor_msgs/Image topic <topic> by a sensor_msgs/CompressedImage
 topic <topic>/compressed, as image_transport's compressed plugin publishes it (subscribe with
-image_transport "compressed", e.g. aruco_tracker image_sub_compressed:=true). jpeg is lossy.
+image_transport "compressed"). jpeg is lossy.
 
 The new bag is checked (same topics and message counts) before --replace deletes the original.
 """

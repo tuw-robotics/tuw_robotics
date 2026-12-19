@@ -1,6 +1,6 @@
 # tuw_rosbag
 
-Record, play and compress rosbags.
+Play, record and compress rosbags.
 
 The bags are stored in [`rosbag/`](rosbag) of this **source** folder, one folder per bag (MCAP file plus
 `metadata.yaml`). This only works if the workspace is built with `colcon build --symlink-install`; otherwise
@@ -8,44 +8,10 @@ the bags end up in the install space. Bags are not committed: `.gitignore` keeps
 
 | Tool | Command |
 |---|---|
-| [Record](#record) | `ros2 launch tuw_rosbag record.launch.py` |
 | [Play](#play) | `ros2 launch tuw_rosbag play.launch.py` |
+| [Record](#record) | `ros2 launch tuw_rosbag record.launch.py` |
 | [Compress](#compress) | `ros2 run tuw_rosbag compress_bag.py <bag>` |
 | Inspect | `ros2 bag info rosbag/<bag>` |
-
-## Record
-
-```bash
-ros2 launch tuw_rosbag record.launch.py                       # topic set 'default' of /p1a
-ros2 launch tuw_rosbag record.launch.py namespace:=p2a
-ros2 launch tuw_rosbag record.launch.py topic_set:=camera
-ros2 launch tuw_rosbag record.launch.py bag_name:=my_run
-ros2 launch tuw_rosbag record.launch.py all:=true             # every topic
-```
-
-Stop the recording with Ctrl+C.
-
-| Argument | Default | Description |
-|---|---|---|
-| `namespace` | `p1a` | namespace of the relative topics, e.g. `camera/image_raw` → `/p1a/camera/image_raw` |
-| `topic_set` | `default` | which topics to record, see below |
-| `all` | `false` | `true` records every topic, `topic_set` is ignored |
-| `bag_name` | `<namespace>_<date>_<time>` | name of the bag folder |
-| `bag_dir` | `rosbag/` of this package | folder the bag is written to |
-
-| `topic_set` | Topics (without a leading `/` they get the namespace) |
-|---|---|
-| `default` | same as `self_loc` |
-| `self_loc` | `/clock tf tf_static robot_description camera/image_raw camera/camera_info ground_truth/pose marker aruco_detections` |
-| `camera` | `/clock tf tf_static robot_description camera/image_raw camera/camera_info ground_truth/pose` |
-
-The sets are defined in [`launch/record.launch.py`](launch/record.launch.py) (`TOPICS_SELF_LOC`,
-`TOPICS_CAMERA`, `TOPIC_SETS`). Topics that are not published are simply missing from the bag: on the real robot
-there is no `/clock` and no `ground_truth/pose`.
-
-`camera/image_raw` is uncompressed, about 1.3 MB per frame at 1536x864 `mono8`. At the camera's 30 Hz a bag
-grows by about 2.2 GB per minute (`p1a_2026-12-11_16-12-37`: 3.7 GB in 100 s). [Compress](#compress) the bag
-afterwards.
 
 ## Play
 
@@ -69,8 +35,39 @@ Start all other nodes with `use_sim_time:=true`, so they follow the bag time. Ba
 With `loop:=true` the time jumps back to the start of the bag at every loop. Nodes on sim time notice this
 (tf2 clears its buffer, filters see a negative time step), so restart them or reset them after each loop.
 
-In the imr project, the tmux session `ws01/src/imr-robots/tmux/playback.yml` starts the player together with map
-server, rviz and `tuw_selfloc_ekf2d`, all on sim time.
+## Record
+
+```bash
+ros2 launch tuw_rosbag record.launch.py                       # topic set 'default' of /p1a
+ros2 launch tuw_rosbag record.launch.py namespace:=p2a
+ros2 launch tuw_rosbag record.launch.py topic_set:=camera
+ros2 launch tuw_rosbag record.launch.py bag_name:=my_run
+ros2 launch tuw_rosbag record.launch.py all:=true             # every topic
+```
+
+Stop the recording with Ctrl+C.
+
+| Argument | Default | Description |
+|---|---|---|
+| `namespace` | `p1a` | namespace of the relative topics, e.g. `camera/image_raw` → `/p1a/camera/image_raw` |
+| `topic_set` | `default` | which topics to record, see below |
+| `all` | `false` | `true` records every topic, `topic_set` is ignored |
+| `bag_name` | `<namespace>_<date>_<time>` | name of the bag folder |
+| `bag_dir` | `rosbag/` of this package | folder the bag is written to |
+
+| `topic_set` | Topics (without a leading `/` they get the namespace) |
+|---|---|
+| `default` | same as `marker_camera` |
+| `marker_camera` | `/clock tf tf_static robot_description camera/image_raw camera/camera_info ground_truth/pose marker/detection` |
+| `camera` | `/clock tf tf_static robot_description camera/image_raw camera/camera_info ground_truth/pose` |
+
+The sets are defined in [`launch/record.launch.py`](launch/record.launch.py) (`TOPICS_MARKER_CAMERA`,
+`TOPICS_CAMERA`, `TOPIC_SETS`). Topics that are not published are simply missing from the bag: on the real robot
+there is no `/clock` and no `ground_truth/pose`.
+
+`camera/image_raw` is uncompressed, about 1.3 MB per frame at 1536x864 `mono8`. At the camera's 30 Hz a bag
+grows by about 2.2 GB per minute (`p1a_2026-12-11_16-12-37`: 3.7 GB in 100 s). [Compress](#compress) the bag
+afterwards.
 
 ## Compress
 
@@ -110,8 +107,8 @@ Images from the simulation compress much better, to a few percent.
 
 **Topics with `png` and `jpeg`.** Every `sensor_msgs/Image` topic `<topic>` is replaced by a
 `sensor_msgs/CompressedImage` topic `<topic>/compressed`, in the format of `image_transport`'s compressed
-plugin (e.g. `mono8; jpeg compressed mono8`). Nodes have to subscribe through the `compressed` transport, e.g.
-the aruco tracker with `image_sub_compressed: True`. Other topics (`camera_info`, `tf`, …) stay unchanged.
+plugin (e.g. `mono8; jpeg compressed mono8`). Nodes have to subscribe through the `compressed` transport. 
+Other topics (`camera_info`, `tf`, …) stay unchanged.
 
 **Which mode?**
 - Use `keep` if nodes have to read `image_raw` unchanged.
