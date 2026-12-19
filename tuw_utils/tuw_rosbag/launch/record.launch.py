@@ -2,7 +2,7 @@
 
   ros2 launch tuw_rosbag record.launch.py                       # topic set 'default' of /p1a
   ros2 launch tuw_rosbag record.launch.py topic_set:=camera     # TOPICS_CAMERA
-  ros2 launch tuw_rosbag record.launch.py topic_set:=self_loc   # TOPICS_SELF_LOC
+  ros2 launch tuw_rosbag record.launch.py topic_set:=marker_camera   # TOPICS_MARKER_CAMERA
   ros2 launch tuw_rosbag record.launch.py namespace:=p2a
   ros2 launch tuw_rosbag record.launch.py all:=true             # every topic
 
@@ -20,13 +20,13 @@ from launch.substitutions import LaunchConfiguration
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from bag_dir import default_bag_dir  # noqa: E402
 
-TOPICS_SELF_LOC = [
+TOPICS_MARKER_CAMERA = [
     '/clock',
     'tf', 'tf_static',
     'robot_description',
     'camera/image_raw', 'camera/camera_info',
     'ground_truth/pose',
-    'marker',
+    'marker/detection',
 ]
 
 TOPICS_CAMERA = [
@@ -39,8 +39,8 @@ TOPICS_CAMERA = [
 
 # values of the launch argument topic_set
 TOPIC_SETS = {
-    'default': TOPICS_SELF_LOC,
-    'self_loc': TOPICS_SELF_LOC,
+    'default': TOPICS_MARKER_CAMERA,
+    'marker_camera': TOPICS_MARKER_CAMERA,
     'camera': TOPICS_CAMERA,
 }
 

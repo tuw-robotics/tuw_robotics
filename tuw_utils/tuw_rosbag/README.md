@@ -57,11 +57,11 @@ Stop the recording with Ctrl+C.
 
 | `topic_set` | Topics (without a leading `/` they get the namespace) |
 |---|---|
-| `default` | same as `self_loc` |
-| `self_loc` | `/clock tf tf_static robot_description camera/image_raw camera/camera_info ground_truth/pose marker` |
+| `default` | same as `marker_camera` |
+| `marker_camera` | `/clock tf tf_static robot_description camera/image_raw camera/camera_info ground_truth/pose marker/detection` |
 | `camera` | `/clock tf tf_static robot_description camera/image_raw camera/camera_info ground_truth/pose` |
 
-The sets are defined in [`launch/record.launch.py`](launch/record.launch.py) (`TOPICS_SELF_LOC`,
+The sets are defined in [`launch/record.launch.py`](launch/record.launch.py) (`TOPICS_MARKER_CAMERA`,
 `TOPICS_CAMERA`, `TOPIC_SETS`). Topics that are not published are simply missing from the bag: on the real robot
 there is no `/clock` and no `ground_truth/pose`.
 
