@@ -35,9 +35,6 @@ Start all other nodes with `use_sim_time:=true`, so they follow the bag time. Ba
 With `loop:=true` the time jumps back to the start of the bag at every loop. Nodes on sim time notice this
 (tf2 clears its buffer, filters see a negative time step), so restart them or reset them after each loop.
 
-In the imr project, the tmux session `ws01/src/imr-robots/tmux/playback.yml` starts the player together with map
-server, rviz and `tuw_selfloc_ekf2d`, all on sim time.
-
 ## Record
 
 ```bash
