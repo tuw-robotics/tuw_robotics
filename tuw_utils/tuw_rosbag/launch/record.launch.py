@@ -26,7 +26,7 @@ TOPICS_SELF_LOC = [
     'robot_description',
     'camera/image_raw', 'camera/camera_info',
     'ground_truth/pose',
-    'marker', 'aruco_detections',
+    'marker',
 ]
 
 TOPICS_CAMERA = [

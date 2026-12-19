@@ -58,7 +58,7 @@ Stop the recording with Ctrl+C.
 | `topic_set` | Topics (without a leading `/` they get the namespace) |
 |---|---|
 | `default` | same as `self_loc` |
-| `self_loc` | `/clock tf tf_static robot_description camera/image_raw camera/camera_info ground_truth/pose marker aruco_detections` |
+| `self_loc` | `/clock tf tf_static robot_description camera/image_raw camera/camera_info ground_truth/pose marker` |
 | `camera` | `/clock tf tf_static robot_description camera/image_raw camera/camera_info ground_truth/pose` |
 
 The sets are defined in [`launch/record.launch.py`](launch/record.launch.py) (`TOPICS_SELF_LOC`,
@@ -107,8 +107,8 @@ Images from the simulation compress much better, to a few percent.
 
 **Topics with `png` and `jpeg`.** Every `sensor_msgs/Image` topic `<topic>` is replaced by a
 `sensor_msgs/CompressedImage` topic `<topic>/compressed`, in the format of `image_transport`'s compressed
-plugin (e.g. `mono8; jpeg compressed mono8`). Nodes have to subscribe through the `compressed` transport, e.g.
-the aruco tracker with `image_sub_compressed: True`. Other topics (`camera_info`, `tf`, …) stay unchanged.
+plugin (e.g. `mono8; jpeg compressed mono8`). Nodes have to subscribe through the `compressed` transport. 
+Other topics (`camera_info`, `tf`, …) stay unchanged.
 
 **Which mode?**
 - Use `keep` if nodes have to read `image_raw` unchanged.

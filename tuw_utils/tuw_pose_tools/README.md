@@ -1,11 +1,11 @@
 # tuw_pose_tools
 ## transform_pose
 Node (`tuw_pose_tools::TransformPoseNode`, node name `tf2pose`) to compute where a known frame (e.g. the `map`) is
-relative to the robot (`source_frame`, e.g. `base_link`), out of an observation of a landmark (e.g. an aruco board or a wall)
+relative to the robot (`source_frame`, e.g. `base_link`), out of an observation of a landmark (e.g. a marker board or a wall)
 whose pose in the map is known.
 
 The subscribed `geometry_msgs::msg::PoseStamped` is interpreted as the pose of `input_frame` (the landmark, e.g. `board`)
-in the frame of its header (`msg->header.frame_id`, e.g. `camera_link`), e.g. the board pose published by the aruco tracker.
+in the frame of its header (`msg->header.frame_id`, e.g. `camera_link`), e.g. the board pose published by a marker detection.
 Together with two transforms from tf the node computes the pose of `target_frame` in `source_frame`:
 
 ```
@@ -65,18 +65,6 @@ The parameters are read once at startup.
 ros2 run tuw_pose_tools transform_pose --ros-args \
   -r input:=wall \
   -r output:=pose_map \
-  -p input_frame:=wall
-```
-
-#### example: aruco board `wall`
-The aruco tracker publishes the pose of the board `wall` (in the camera frame) on `board/wall`.
-With `input_frame:=wall` the tf `map -> wall` (known board pose) is used and the pose of `map` relative to `base_link`
-is published on `map`:
-
-```bash
-ros2 run tuw_pose_tools transform_pose --ros-args \
-  -r input:=board/wall \
-  -r output:=map \
   -p input_frame:=wall
 ```
 
