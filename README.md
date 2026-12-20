@@ -12,7 +12,7 @@ ROS2 package collection from TU Wien robotics lab.
 - [tuw_rosbag](./tuw_utils/tuw_rosbag/README.md): Record, play and compress rosbags (lossless with zstd or png, lossy with jpeg); the bags are stored in the rosbag folder of the source package.
 
 ## developer and AI notes
-See [Developer and AI Notes](./Notes.md) for code formatting and how to release the packages with bloom.
+See [Developer and AI Notes](./DEVELOPMENT.md) for code formatting and how to release the packages with bloom.
 
 ## branches on github.com
 - __ros2__: this is the stable working branch 
