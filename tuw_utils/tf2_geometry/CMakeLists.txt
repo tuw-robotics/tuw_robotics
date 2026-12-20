@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.10)
 project(tf2_geometry)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -7,8 +7,6 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-find_package(ament_cmake_ros REQUIRED)
-find_package(rclcpp REQUIRED)
 find_package(tf2 REQUIRED)
 
 
@@ -31,10 +29,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE "TF2_GEOMETRY_BUILDING_LIBRARY")
 
-ament_target_dependencies(${PROJECT_NAME}
-  rclcpp
-  tf2
-)
+target_link_libraries(${PROJECT_NAME} PUBLIC tf2::tf2)
 
 install(
   DIRECTORY include/
@@ -67,6 +62,18 @@ ament_export_dependencies(
   tf2
 )
 
-add_subdirectory(test)
+if(BUILD_TESTING)
+  find_package(ament_lint_auto REQUIRED)
+  # the following line skips the linter which checks for copyrights
+  # comment the line when a copyright and license is added to all source files
+  set(ament_cmake_copyright_FOUND TRUE)
+  # the following line skips cpplint
+  set(ament_cmake_cpplint_FOUND TRUE)
+  list(APPEND AMENT_LINT_AUTO_EXCLUDE ament_cmake_uncrustify)
+  ament_lint_auto_find_test_dependencies()
+  find_package(ament_cmake_uncrustify REQUIRED)
+  ament_uncrustify(MAX_LINE_LENGTH 200)
+  add_subdirectory(test)
+endif()
 
 ament_package()
