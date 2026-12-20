@@ -1,10 +1,10 @@
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
 
-  ament_add_gtest(test_geometry 
-    test_vector2.cpp 
-    test_vector4.cpp 
-    test_point2d.cpp 
+  ament_add_gtest(test_geometry
+    test_vector2.cpp
+    test_vector4.cpp
+    test_point2d.cpp
     test_line2d.cpp
     test_plane3d.cpp
     test_transform2d.cpp

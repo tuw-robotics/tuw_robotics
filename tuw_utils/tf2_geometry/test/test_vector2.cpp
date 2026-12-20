@@ -11,7 +11,6 @@ TEST(Vector2, constructor)
 }
 
 
-
 TEST(Vector2, length)
 {
   double tolerance = 0.001;
@@ -19,7 +18,6 @@ TEST(Vector2, length)
   ASSERT_NEAR(25.0, v0.length2(), tolerance);
   ASSERT_NEAR(5.0, v0.length(), tolerance);
 }
-
 
 
 TEST(Vector2, math)
@@ -31,9 +29,9 @@ TEST(Vector2, math)
   ASSERT_NEAR(6, v2[0], tolerance);
   ASSERT_NEAR(8, v2[1], tolerance);
   tf2::Vector2 v3 = v2 / 2.0;
-  ASSERT_TRUE( v0 == v3);
+  ASSERT_TRUE(v0 == v3);
   tf2::Vector2 v4 = v0 * 2.0;
-  ASSERT_TRUE( v4 == v2);
+  ASSERT_TRUE(v4 == v2);
   tf2::Vector2 v5 = -v0 + (v1 * 3.0);
-  ASSERT_TRUE( v5 == v2);
+  ASSERT_TRUE(v5 == v2);
 }
