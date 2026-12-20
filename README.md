@@ -2,6 +2,7 @@
 ROS2 package collection from TU Wien robotics lab. 
 
 ## packages
+- [tf2_geometry](./tuw_utils/tf2_geometry/README.md): 2D geometry on top of tf2: Point2D, Line2D, LineSegment2D, Transform2D, conversions from 3D tf2 types.
 - [tuw](./tuw_utils/tuw/README.md): Classes and functions which are making life easier in ROS2
 - [tuw_camera](./tuw_vision/tuw_camera/README.md): libcamera based camera driver for USB (UVC) webcams and Raspberry Pi camera modules, with format conversion (e.g. YUYV → mono8), camera_info / calibration support and image_transport republishing.
 - [tuw_checkerboard](./tuw_vision/tuw_checkerboard/README.md): Detects a checkerboard with OpenCV and publishes its pose relative to the camera as tf, marker_msgs and geometry_msgs/PoseStamped.
@@ -14,8 +15,8 @@ ROS2 package collection from TU Wien robotics lab.
 See [Developer and AI Notes](./DEVELOPMENT.md) for code formatting and how to release the packages with bloom.
 
 ## branches on github.com
-- __ros2__: this is the stable working branch 
-- __ros2-devel__: this is the devel branch and may be unstable
+- __rolling-devel__: development branch (default branch), merged into `lyrical` and `rolling`
 - __humble__: indexed in [rosdistro/humble/distribution.yaml](https://github.com/ros/rosdistro/blob/master/humble/distribution.yaml)
 - __jazzy__: indexed in [rosdistro/jazzy/distribution.yaml](https://github.com/ros/rosdistro/blob/master/jazzy/distribution.yaml)
+- __lyrical__: indexed in [rosdistro/lyrical/distribution.yaml](https://github.com/ros/rosdistro/blob/master/lyrical/distribution.yaml)
 - __rolling__: indexed in [rosdistro/rolling/distribution.yaml](https://github.com/ros/rosdistro/blob/master/rolling/distribution.yaml)
