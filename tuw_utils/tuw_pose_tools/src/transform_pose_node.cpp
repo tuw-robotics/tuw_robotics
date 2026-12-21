@@ -21,7 +21,7 @@ TransformPoseNode::TransformPoseNode(const rclcpp::NodeOptions& options) : Node(
 
     tf_buffer_ = std::make_shared<tf2_ros::Buffer>(this->get_clock());
     tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
-    tf_broadcaster_ = std::make_shared<tf2_ros::TransformBroadcaster>(this);
+    tf_broadcaster_ = std::make_shared<tf2_ros::TransformBroadcaster>(*this);
 
     sub_pose_ = this->create_subscription<geometry_msgs::msg::PoseStamped>(
         "input", 10, std::bind(&TransformPoseNode::callback_pose, this, std::placeholders::_1));
@@ -37,7 +37,7 @@ TransformPoseNode::TransformPoseNode(const rclcpp::NodeOptions& options) : Node(
                      source_frame_.c_str(), target_frame_.c_str(), input_frame_.c_str());
 }
 
-void TransformPoseNode::callback_pose(const geometry_msgs::msg::PoseStamped::SharedPtr msg) {
+void TransformPoseNode::callback_pose(const geometry_msgs::msg::PoseStamped::ConstSharedPtr msg) {
     const std::string& msg_frame = msg->header.frame_id;
     const auto timeout = rclcpp::Duration::from_seconds(0.1);
 

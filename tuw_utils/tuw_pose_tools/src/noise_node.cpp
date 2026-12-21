@@ -104,7 +104,7 @@ void PoseNoise::callback_parameter_change(const rcl_interfaces::msg::ParameterEv
     this->get_parameter("max_r", max_r_);
 }
 
-void PoseNoise::callback_pose(const geometry_msgs::msg::PoseStamped::SharedPtr msg) {
+void PoseNoise::callback_pose(const geometry_msgs::msg::PoseStamped::ConstSharedPtr msg) {
 
     RCLCPP_INFO_ONCE(this->get_logger(), "callback pose at (%.3f, %.3f)", msg->pose.position.x, msg->pose.position.y);
 

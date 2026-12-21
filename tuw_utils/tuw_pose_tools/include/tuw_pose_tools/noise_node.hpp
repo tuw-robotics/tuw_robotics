@@ -18,7 +18,7 @@ class PoseNoise : public rclcpp::Node {
   private:
     void control_timer_cb();
 
-    void callback_pose(const geometry_msgs::msg::PoseStamped::SharedPtr msg);
+    void callback_pose(const geometry_msgs::msg::PoseStamped::ConstSharedPtr msg);
     void callback_parameter_change(const rcl_interfaces::msg::ParameterEvent &parameter_event);
 
     rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr sub_pose_;

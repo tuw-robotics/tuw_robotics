@@ -18,7 +18,7 @@ class Map2OdomNode : public rclcpp::Node {
   private:
 
     // Callback for pose subscription
-    void callback_pose(const geometry_msgs::msg::PoseStamped::SharedPtr msg);
+    void callback_pose(const geometry_msgs::msg::PoseStamped::ConstSharedPtr msg);
 
     // ROS interfaces for topic subscription
     rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr sub_pose_;

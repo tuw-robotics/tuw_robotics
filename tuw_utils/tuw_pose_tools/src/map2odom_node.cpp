@@ -23,7 +23,7 @@ Map2OdomNode::Map2OdomNode(const rclcpp::NodeOptions& options) : Node("map2odom"
     RCLCPP_INFO(this->get_logger(), "node ready");
 }
 
-void Map2OdomNode::callback_pose(const geometry_msgs::msg::PoseStamped::SharedPtr msg) {
+void Map2OdomNode::callback_pose(const geometry_msgs::msg::PoseStamped::ConstSharedPtr msg) {
     // the incoming pose is the pose of the map origin (pose_target_frame) relative to msg->header.frame_id (e.g. base_link)
     std::string pose_source_frame = msg->header.frame_id;
 
