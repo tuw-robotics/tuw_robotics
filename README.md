@@ -9,6 +9,7 @@ ROS2 package collection from TU Wien robotics lab.
 - [tuw_gamepad](./tuw_teleop/tuw_gamepad/README.md): This package is a simple gamepad/joy node. it works perfectly with an F710 Wireless Gamepad built by Logitech.
 - [tuw_mouse](./tuw_teleop/tuw_mouse/README.md): Teleoperation with the mouse, publishes geometry_msgs/TwistStamped.
 - [tuw_json](./tuw_utils/tuw_json/README.md): This package allows to read and write tuw_msgs into json files
+- The RViz2 plugins for tuw_msgs (formerly `tuw_rviz_shapes`) moved to the package `tuw_rviz` in the repository `tuw_common`.
 - [tuw_rosbag](./tuw_utils/tuw_rosbag/README.md): Record, play and compress rosbags (lossless with zstd or png, lossy with jpeg); the bags are stored in the rosbag folder of the source package.
 
 ## developer and AI notes
