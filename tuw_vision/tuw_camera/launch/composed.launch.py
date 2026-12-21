@@ -70,11 +70,10 @@ def generate_launch_description():
         namespace='',
         package='rclcpp_components',
         executable='component_container',
-        #ros_arguments=["--log-level", "debug"],
-        #prefix='gdbserver :2222',
+        # ros_arguments=["--log-level", "debug"],
+        # prefix='gdbserver :2222',
         composable_node_descriptions=[capture_comp, transport_comp, rectify_comp]
     )
-
 
     return LaunchDescription([
         config_arg,

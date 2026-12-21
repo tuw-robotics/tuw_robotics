@@ -1,8 +1,8 @@
-from launch_ros.actions import Node
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
 
 
 def generate_launch_description():
@@ -22,7 +22,8 @@ def generate_launch_description():
         description='frame_id set in the header of published image/camera_info messages')
     camera_info_name_arg = DeclareLaunchArgument(
         'camera_info_name', default_value='pi_module3_wide',
-        description='camera name for camera_info (must match camera_name in the calibration file; empty disables camera_info)')
+        description='camera name for camera_info (must match camera_name in the calibration '
+                    'file; empty disables camera_info)')
     camera_info_url_arg = DeclareLaunchArgument(
         'camera_info_url', default_value='',
         description='URL of the camera calibration file (package://, file://); '
@@ -88,7 +89,7 @@ def launch_setup(context):
         except ValueError:
             raise RuntimeError(
                 f"invalid resolution '{resolution}', expected <width>x<height>, "
-                "e.g. 1920x1080")
+                'e.g. 1920x1080')
         camera_params['streams.video.width'] = width
         camera_params['streams.video.height'] = height
 
@@ -99,8 +100,8 @@ def launch_setup(context):
         name='libcamera_node',
         namespace=LaunchConfiguration('namespace'),
         output='screen',
-        #ros_arguments=["--log-level", "debug"],
-        #prefix='gdbserver :2222',
+        # ros_arguments=["--log-level", "debug"],
+        # prefix='gdbserver :2222',
         parameters=[camera_params]
     )
 

@@ -14,7 +14,7 @@ find_package(tuw_object_map_msgs REQUIRED)
 find_package(tuw_object_msgs REQUIRED)
 find_package(jsoncpp REQUIRED)
 
-add_library(tuw_json src/json.cpp )
+add_library(tuw_json src/json.cpp)
 target_compile_features(tuw_json PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_include_directories(tuw_json PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -22,7 +22,7 @@ target_include_directories(tuw_json PUBLIC
 target_link_libraries(tuw_json jsoncpp_lib)
 
 
-install(TARGETS ${PROJECT_NAME} 
+install(TARGETS ${PROJECT_NAME}
   EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
@@ -61,8 +61,8 @@ if(BUILD_TESTING)
 
 
   find_package(ament_cmake_gtest REQUIRED)
-  ament_add_gtest(unittest 
-    tests/unittest.cpp 
+  ament_add_gtest(unittest
+    tests/unittest.cpp
     tests/tuw_std_msgs.cpp
     tests/tuw_object_msgs.cpp
   )

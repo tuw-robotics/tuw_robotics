@@ -16,13 +16,13 @@ install(
 )
 
 
-add_library(${PROJECT_NAME}  src/debug.cpp src/timing.cpp src/string.cpp )
+add_library(${PROJECT_NAME} src/debug.cpp src/timing.cpp src/string.cpp)
 target_compile_features(${PROJECT_NAME}  PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_include_directories(${PROJECT_NAME}  PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 
-install(TARGETS ${PROJECT_NAME} 
+install(TARGETS ${PROJECT_NAME}
   EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
@@ -51,8 +51,8 @@ ament_uncrustify(MAX_LINE_LENGTH 200)
 
 
 find_package(ament_cmake_gtest REQUIRED)
-ament_add_gtest(unittest 
-  tests/unittest.cpp 
+ament_add_gtest(unittest
+  tests/unittest.cpp
 )
 target_include_directories(unittest PUBLIC src/)  # Need to specify directories in order to #include from them in the test
 target_link_libraries(unittest ${PROJECT_NAME} ${std_srvs_TARGETS})
