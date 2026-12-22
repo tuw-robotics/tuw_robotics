@@ -3,6 +3,8 @@
   ros2 launch tuw_rosbag record.launch.py                       # topic set 'default' of /p1a
   ros2 launch tuw_rosbag record.launch.py topic_set:=camera     # TOPICS_CAMERA
   ros2 launch tuw_rosbag record.launch.py topic_set:=marker_camera   # TOPICS_MARKER_CAMERA
+  ros2 launch tuw_rosbag record.launch.py topic_set:=top_cam    # TOPICS_TOP_CAM, no namespace
+  ros2 launch tuw_rosbag record.launch.py topic_set:=top_cam_raw   # TOPICS_TOP_CAM_RAW, lossless
   ros2 launch tuw_rosbag record.launch.py namespace:=p2a
   ros2 launch tuw_rosbag record.launch.py all:=true             # every topic
 
@@ -37,11 +39,23 @@ TOPICS_CAMERA = [
     'ground_truth/pose',
 ]
 
+# top camera, runs without a namespace. 4K images: only the compressed image (jpeg, lossy), a raw mono8 one has about 8 MB
+TOPICS_TOP_CAM = [
+    '/camera/image/compressed', '/camera/camera_info',
+]
+
+# top camera with the raw image: lossless, but about 8 MB per image
+TOPICS_TOP_CAM_RAW = [
+    '/camera/image', '/camera/camera_info',
+]
+
 # values of the launch argument topic_set
 TOPIC_SETS = {
     'default': TOPICS_MARKER_CAMERA,
     'marker_camera': TOPICS_MARKER_CAMERA,
     'camera': TOPICS_CAMERA,
+    'top_cam': TOPICS_TOP_CAM,
+    'top_cam_raw': TOPICS_TOP_CAM_RAW,
 }
 
 def launch_setup(context):

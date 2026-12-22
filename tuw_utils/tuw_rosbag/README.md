@@ -41,6 +41,7 @@ With `loop:=true` the time jumps back to the start of the bag at every loop. Nod
 ros2 launch tuw_rosbag record.launch.py                       # topic set 'default' of /p1a
 ros2 launch tuw_rosbag record.launch.py namespace:=p2a
 ros2 launch tuw_rosbag record.launch.py topic_set:=camera
+ros2 launch tuw_rosbag record.launch.py topic_set:=top_cam bag_name:=top_cam_1
 ros2 launch tuw_rosbag record.launch.py bag_name:=my_run
 ros2 launch tuw_rosbag record.launch.py all:=true             # every topic
 ```
@@ -60,9 +61,11 @@ Stop the recording with Ctrl+C.
 | `default` | same as `marker_camera` |
 | `marker_camera` | `/clock tf tf_static robot_description camera/image_raw camera/camera_info ground_truth/pose marker/detection` |
 | `camera` | `/clock tf tf_static robot_description camera/image_raw camera/camera_info ground_truth/pose` |
+| `top_cam` | `/camera/image/compressed /camera/camera_info` (top camera, jpeg images, `namespace` has no effect on the topics) |
+| `top_cam_raw` | `/camera/image /camera/camera_info` (top camera, lossless, about 8 MB per 4K `mono8` image) |
 
 The sets are defined in [`launch/record.launch.py`](launch/record.launch.py) (`TOPICS_MARKER_CAMERA`,
-`TOPICS_CAMERA`, `TOPIC_SETS`). Topics that are not published are simply missing from the bag: on the real robot
+`TOPICS_CAMERA`, `TOPICS_TOP_CAM`, `TOPICS_TOP_CAM_RAW`, `TOPIC_SETS`). Topics that are not published are simply missing from the bag: on the real robot
 there is no `/clock` and no `ground_truth/pose`.
 
 `camera/image_raw` is uncompressed, about 1.3 MB per frame at 1536x864 `mono8`. At the camera's 30 Hz a bag
