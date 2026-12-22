@@ -5,6 +5,7 @@
   ros2 launch tuw_rosbag record.launch.py topic_set:=marker_camera   # TOPICS_MARKER_CAMERA
   ros2 launch tuw_rosbag record.launch.py topic_set:=top_cam    # TOPICS_TOP_CAM, no namespace
   ros2 launch tuw_rosbag record.launch.py topic_set:=top_cam_raw   # TOPICS_TOP_CAM_RAW, lossless
+  ros2 launch tuw_rosbag record.launch.py topic_set:=robot_playground namespace:=p1y   # TOPICS_ROBOT_PLAYGROUND
   ros2 launch tuw_rosbag record.launch.py namespace:=p2a
   ros2 launch tuw_rosbag record.launch.py all:=true             # every topic
 
@@ -39,6 +40,21 @@ TOPICS_CAMERA = [
     'ground_truth/pose',
 ]
 
+# real robot on the playground: raw camera image, odometry, commands, the marker map and
+# the live detector and EKF output. No /clock, the real robot has none.
+TOPICS_ROBOT_PLAYGROUND = [
+    'tf', 'tf_static',
+    'robot_description',
+    'camera/image_raw',
+    'camera/camera_info',
+    'joint_states',
+    'diff_drive_controller/odom',
+    'cmd_vel',
+    'marker/map',
+    'marker/detection',
+    'pose',
+]
+
 # top camera, runs without a namespace. 4K images: only the compressed image (jpeg, lossy), a raw mono8 one has about 8 MB
 TOPICS_TOP_CAM = [
     '/camera/image/compressed', '/camera/camera_info',
@@ -56,6 +72,7 @@ TOPIC_SETS = {
     'camera': TOPICS_CAMERA,
     'top_cam': TOPICS_TOP_CAM,
     'top_cam_raw': TOPICS_TOP_CAM_RAW,
+    'robot_playground': TOPICS_ROBOT_PLAYGROUND,
 }
 
 def launch_setup(context):
