@@ -11,7 +11,7 @@ def generate_launch_description():
     # name of a file in tuw_camera/config
     config_arg = DeclareLaunchArgument(
         'config',
-        default_value='pi_module3_wide_yuyv_to_mono8.yaml',
+        default_value='pi_module3_wide_YUYV_to_mono8.yaml',
         description='Camera configuration file in tuw_camera/config')
 
     namespace_arg = DeclareLaunchArgument(

@@ -1,0 +1,28 @@
+image_width: 3840
+image_height: 2160
+camera_name: mx_brio_3840x2160
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [3380.5319485224268, 0, 1984.4889461543019, 0, 3377.6885208692443, 1138.5890403708906, 0, 0, 1]
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [0.11212613465075313, -0.2038479876904967, 0.00065264222836803601, -0.0017966696150589121, 0]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [3432.0580848141713, 0, 1979.4009099559025, 0, 0, 3434.5829838334444, 1139.7342227155748, 0, 0, 0, 1, 0]
+binning_x: 0
+binning_y: 0
+roi:
+  x_offset: 0
+  y_offset: 0
+  height: 0
+  width: 0
+  do_rectify: false
